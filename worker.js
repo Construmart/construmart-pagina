@@ -76,7 +76,8 @@ async function buscarCliente(env, usuario) {
   return c;
 }
 async function sesionCliente(request, env) {
-  const s = await validarSesion(leerCookie(request, COOKIE), env);
+  // Primero la cookie; si el navegador no la guardó (algunos navegadores dentro de apps), el mismo token viaja en un encabezado
+  const s = (await validarSesion(leerCookie(request, COOKIE), env)) || (await validarSesion(request.headers.get("x-cm-cli"), env));
   if (!s) return null;
   const c = await buscarCliente(env, s.quien);
   if (!c || c.h.slice(0, 12) !== s.huella) return null;
@@ -418,7 +419,7 @@ async function api(request, env, url) {
     const h = await hashClave(clave, c ? c.s : "sin-usuario", DATOS.iter || 100000);
     if (!c || !igual(h, c.h)) { await espera(); return json({ ok: false, error: "datos" }, 401); }
     const sesion = await crearSesion(usuario, c.h, env);
-    return json({ ok: true, cliente: await publico(env, usuario, c) }, 200, { "set-cookie": cookie(COOKIE, sesion, DIAS * 86400) });
+    return json({ ok: true, cliente: await publico(env, usuario, c), sesion }, 200, { "set-cookie": cookie(COOKIE, sesion, DIAS * 86400) });
   }
   if (ruta === "/api/salir" && metodo === "POST") {
     return json({ ok: true }, 200, { "set-cookie": cookie(COOKIE, "", 0) });
