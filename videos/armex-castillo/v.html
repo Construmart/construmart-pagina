@@ -12,7 +12,9 @@ const lerp=(a,b,k)=>a+(b-a)*k;
 const OR='#FF6A00',DK='#343639',CR='#FBF6EE',YE='#FFD23F',CON='#B9B4AC',RUST='#9A4A1C';
 // timeline (estimated, re-timed later with the voice)
 const S=[[0,2.8],[2.8,6.0],[6.0,9.2],[9.2,13.0],[13.0,16.8],[16.8,20.6],[20.6,24.0],[24.0,27.0],[27.0,31.2],[31.2,35.0]];
-const CAPS=[[0.15,2.7,"¿Por qué tu castillo debe ser más grueso que tu Armex?"],
+const HK=5.6;
+const CAPS=[[-5.45,-3.2,"¿Armex o dala? ¿No sabes cuál pedir? Comenta A o B."],[-3.0,-0.1,"Pregunta trampa: no es uno u otro… el Armex va dentro de la dala y del castillo."],
+[0.15,2.7,"Y ojo: ¿por qué tu castillo debe ser más grueso que tu Armex?"],
 [2.9,5.9,"Si tu Armex mide 15 centímetros, tu castillo debe medir unos 20."],
 [6.1,9.1,"Esos 5 centímetros no son desperdicio: son la protección de tu acero."],
 [9.3,12.9,"Se llama recubrimiento: unos dos centímetros y medio de concreto por cada lado."],
@@ -72,27 +74,55 @@ function drops(t,t0,hitY,off,pen){// falling drops; pen=penetration depth for le
  for(let i=0;i<14;i++){const ph=((t-t0)*1.1+i*0.37)%1;const X=220+i*48+((i*37)%20);const startY=330;const Y=lerp(startY,hitY+ (X<380?pen:0),ph);
   x.fillStyle='#3FA9F5';x.beginPath();x.ellipse(X,Y,11,17,0,0,7);x.fill();if(ph>.85&&!(X<380&&pen>0)){x.strokeStyle='rgba(63,169,245,.8)';x.lineWidth=4;x.beginPath();x.arc(X,hitY,20*(ph-.85)/.15*1.5,Math.PI,2*Math.PI);x.stroke()}}}
 function shake(t,a,b,amp){if(t<a||t>b)return 0;return Math.sin(t*90)*amp*(1-(t-a)/(b-a))}
-window.R=t=>{bg(t);
+window.R0=t=>{bg(t);
  let st={cx:540,cy:900,scale:1,off:0,rust:0,crack:0,chunk:0,calzas:0,glow:0,swell:0};
  const sc=S.findIndex(([a,b])=>t>=a&&t<b),u=t-(S[sc]?S[sc][0]:0);
  if(sc===0){st.scale=lerp(1.9,1,ease(u/1.2));st.cy=980;seccion(st);title([["¿POR QUÉ TU CASTILLO"],["DEBE SER MÁS GRUESO",OR],["QUE TU ARMEX?"]],250,u/.5,"#fff",76);img('pensando',880,1440,300,(u-.6)/.4,.05)}
  if(sc===1){st.cy=980;seccion(st);dim(240,600,840,600,'20 cm',DK,(u-.2)/.8);dim(315,1410,765,1410,'15 cm',OR,(u-1.3)/.8);img('flexometro',170,1500,250,(u-.1)/.4,-.05)}
- if(sc===2){st.cy=980;st.glow=.55+.45*Math.sin(u*6);seccion(st);chip('+5 cm de concreto',330,(u-.1)/.4,OR);chip('= PROTECCIÓN 🛡️',470,(u-1.2)/.4,DK)}
+ if(sc===2){st.cy=980;st.glow=.55+.45*Math.sin(u*6);seccion(st);chip('+5 cm de concreto',330,(u-.1)/.4,OR);chip('= PROTECCIÓN',470,(u-1.2)/.4,DK)}
  if(sc===3){st.cy=980;st.glow=.5;seccion(st);chip('RECUBRIMIENTO',330,(u-.1)/.4,OR);
   const k=(u-.9)/.7;dim(240,980,315,980,'',DK,k);dim(765,980,840,980,'',DK,k);dim(540,680,540,755,'',DK,k);dim(540,1205,540,1280,'',DK,k);
   if(u>1.4){x.save();x.globalAlpha=cl((u-1.4)/.3);x.font='900 56px I';x.textAlign='center';x.fillStyle=DK;[[140,990],[940,990]].forEach(([X,Y])=>{x.fillText('2.5',X,Y-14);x.font='800 36px I';x.fillText('cm',X,Y+30);x.font='900 56px I'});x.fillText('2.5 cm',540,640);x.fillText('2.5 cm',540,1350);x.restore()}}
- if(sc===4){st.cy=1000;seccion(st);drops(t,13.0,700,0,0);chip('💧 AGUA  ✗',330,(u-.3)/.4,'#3FA9F5');chip('💨 AIRE  ✗',470,(u-1.0)/.4,DK);
+ if(sc===4){st.cy=1000;seccion(st);drops(t,13.0,700,0,0);chip('NO PASA EL AGUA',330,(u-.3)/.4,'#3FA9F5');chip('NI EL AIRE',470,(u-1.0)/.4,DK);
   x.save();x.globalAlpha=.6+.4*Math.sin(u*5);x.strokeStyle='rgba(255,210,63,.9)';x.lineWidth=10;rr(230,690,620,620,20);x.stroke();x.restore()}
  if(sc===5){st.cy=1000;st.off=-lerp(0,72,ease(u/.9));st.rust=cl((u-2.2)/1.2);seccion(st);drops(t,16.8,700,u>1.2?cl((u-1.2)/.8)*250:0,1);
-  chip('❌ PEGADO A LA ORILLA',330,(u-.4)/.4,'#D93025');if(u>2.3)chip('SE OXIDA',470,(u-2.3)/.4,RUST)}
+  chip('PEGADO A LA ORILLA',330,(u-.4)/.4,'#D93025');if(u>2.3)chip('SE OXIDA',470,(u-2.3)/.4,RUST)}
  if(sc===6){const z=ease(u/.7);st.off=-72;st.rust=1;st.swell=cl((u-.6)/2.0);st.cx=lerp(540,1164,z);st.cy=lerp(1000,560,z);st.scale=lerp(1,2.1,z);seccion(st);
   chip('EL ÓXIDO SE HINCHA',330,(u-.3)/.4,RUST);if(u>1.6)chip('¡OCUPA HASTA 6 VECES MÁS!',1290,(u-1.6)/.4,DK,'#fff',54)}
  if(sc===7){const sh=shake(t,24.6,25.6,18);st.off=-72;st.rust=1;st.swell=1;st.crack=cl(u/1.1);st.chunk=u>1.6?Math.max(.001,(u-1.6)/1.0):0;st.cx=540+sh;st.cy=1000;seccion(st);
   if(u>1.5)chip('¡CRACK!',330,(u-1.5)/.3,'#D93025','#fff',110)}
- if(sc===8){st.cy=980;st.calzas=cl((u-.8)/1.2);seccion(st);chip('✅ CON CALZAS',330,(u-.2)/.4,'#1F8A4C');if(u>2.0){chip('ARMEX BIEN CENTRADO',470,(u-2.0)/.4,DK,'#fff',56)}img('pulgar',900,1470,280,(u-1.0)/.4)}
+ if(sc===8){st.cy=980;st.calzas=cl((u-.8)/1.2);seccion(st);chip('CON CALZAS',330,(u-.2)/.4,'#1F8A4C');if(u>2.0){chip('ARMEX BIEN CENTRADO',470,(u-2.0)/.4,DK,'#fff',56)}img('pulgar',900,1470,280,(u-1.0)/.4)}
  if(sc===9){x.fillStyle=OR;x.fillRect(0,0,1080,1920);const g=x.createRadialGradient(540,700,50,540,700,1000);g.addColorStop(0,'rgba(255,255,255,.18)');g.addColorStop(1,'rgba(0,0,0,.08)');x.fillStyle=g;x.fillRect(0,0,1080,1920);
   title([["ARMEX, CALZAS",'#fff'],["Y CEMENTO",YE]],250,u/.5,DK,100);img('qr-pulgar',540,1250,720,(u-.3)/.5);
   if(u>.9){const k=back((u-.9)/.4);x.save();x.translate(540,1330);x.scale(k,k);x.font='900 64px I';const w=x.measureText('construmartmx.com').width;x.fillStyle=DK;rr(-w/2-36,-56,w+72,108,30);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText('construmartmx.com',0,2);x.font='800 40px I';x.fillStyle='#fff';x.fillText('Instagram @f.construmart',0,110);x.restore()}}
  caption(t)};
+// ---------- gancho: ¿Armex o dala? ----------
+function armexBar(X,Y,L,k,rot=0){if(k<=0)return;x.save();x.translate(X,Y);x.rotate(rot);x.globalAlpha=cl(k*2);const h=70;
+ for(let i=0;i<=Math.floor(L/45);i++){const xx=-L/2+i*45;x.strokeStyle='#6B7075';x.lineWidth=7;rr(xx-6,-h/2-8,14,h+16,6);x.stroke()}
+ for(const yy of [-h/2,h/2]){x.strokeStyle='#4E5257';x.lineWidth=14;x.beginPath();x.moveTo(-L/2-20,yy);x.lineTo(L/2+20,yy);x.stroke();x.strokeStyle='#A9AEB3';x.lineWidth=5;x.beginPath();x.moveTo(-L/2-20,yy-3);x.lineTo(L/2+20,yy-3);x.stroke()}
+ x.restore()}
+function dalaWall(X,Y,W,k,cut=0){if(k<=0)return;x.save();x.translate(X,Y);x.globalAlpha=cl(k*2);
+ for(let r=0;r<3;r++)for(let c=-2;c<3;c++){const off=r%2?55:0;const bx=c*110+off-55,by=r*62+60;if(bx<-W/2-10||bx+100>W/2+10)continue;x.fillStyle='#A7ADB3';rr(bx,by,104,56,6);x.fill();x.strokeStyle='#6B7075';x.lineWidth=3;x.stroke();x.fillStyle='#5A5F65';rr(bx+14,by+12,28,32,5);x.fill();rr(bx+62,by+12,28,32,5);x.fill()}
+ x.globalAlpha=cl(k*2)*(1-cut*.75);x.fillStyle='#BDB7AE';rr(-W/2,-50,W,110,10);x.fill();x.strokeStyle=DK;x.lineWidth=6;rr(-W/2,-50,W,110,10);x.stroke();x.globalAlpha=1;
+ if(cut>0){x.setLineDash([16,12]);x.strokeStyle=DK;x.lineWidth=5;rr(-W/2,-50,W,110,10);x.stroke();x.setLineDash([])}x.restore()}
+function optCard(X,Y,lab,name,k,col){if(k<=0)return;x.save();x.translate(X,Y);const s=back(k);x.scale(s,s);x.fillStyle='rgba(52,54,57,.18)';rr(-210+10,-230+14,420,460,30);x.fill();x.fillStyle='#fff';rr(-210,-230,420,460,30);x.fill();x.lineWidth=8;x.strokeStyle=col;x.stroke();
+ x.fillStyle=col;x.beginPath();x.arc(-165,-185,44,0,7);x.fill();x.fillStyle='#fff';x.font='900 56px I';x.textAlign='center';x.textBaseline='middle';x.fillText(lab,-165,-181);
+ x.fillStyle=DK;x.font='900 64px I';x.fillText(name,0,180);x.restore()}
+function hook(t){bg(t);const u=t;
+ if(u<2.6){title([["¿ARMEX",DK],["O DALA?",OR]],260,u/.4,'#fff',120);
+  optCard(290,820,'A','ARMEX',(u-.3)/.3,OR);armexBar(300,800,280,(u-.45)/.3);
+  optCard(790,820,'B','DALA',(u-.5)/.3,DK);dalaWall(800,712,250,(u-.65)/.3);
+  if(u>.9)chip('¿NO SABES CUÁL PEDIR?',1100,(u-.9)/.3,DK,'#fff',60);
+  if(u>1.4){const k=back((u-1.4)/.3);x.save();x.translate(380,1250);x.scale(k,k);x.font='900 50px I';x.textAlign='center';x.textBaseline='middle';x.fillStyle=OR;x.fillText('COMENTA  A  o  B',0,0);x.strokeStyle=OR;x.lineWidth=8;x.lineCap='round';const yb=40+Math.abs(Math.sin(t*6))*12;x.beginPath();x.moveTo(0,yb);x.lineTo(0,yb+40);x.moveTo(-18,yb+22);x.lineTo(0,yb+42);x.lineTo(18,yb+22);x.stroke();x.restore()}
+  img('pensando',890,1500,240,(u-.2)/.4)}
+ else{const v=u-2.6;
+  if(v<.5){x.save();x.translate(Math.sin(t*90)*14*(1-v/.5),0)}
+  x.save();x.translate(540,360);const s=lerp(2.2,1,ease(cl(v/.25)));x.scale(s,s);x.rotate(-.06);x.font='900 104px I';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=18;x.strokeStyle='#fff';x.strokeText('¡PREGUNTA',0,-60);x.strokeText('TRAMPA!',0,60);x.fillStyle=OR;x.fillText('¡PREGUNTA',0,-60);x.fillText('TRAMPA!',0,60);x.restore();
+  if(v<.5)x.restore();
+  const cut=cl((v-.5)/.4);dalaWall(540,880,760,1,cut);const ins=ease(cl((v-.8)/1.0));armexBar(lerp(-500,540,ins),885,620,1);
+  if(v>1.9){x.save();x.globalAlpha=cl((v-1.9)/.3);x.strokeStyle=YE;x.lineWidth=10;rr(540-390,830,780,120,14);x.stroke();x.restore();chip('EL ARMEX VA DENTRO',1180,(v-1.9)/.3,OR,'#fff',62);chip('DE LA DALA Y DEL CASTILLO',1290,(v-2.2)/.3,DK,'#fff',46)}
+  img('senala',160,1660,220,(v-.6)/.4)}
+ caption(t-HK)}
+window.R=t=>{if(t<HK){hook(t);return}R0(t-HK)};
 R(0);
 </script></body></html>
