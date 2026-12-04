@@ -53,6 +53,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.sm{padding:6px 10px;font-size:12px}
 .btn.danger{border-color:var(--danger);color:var(--danger)}
+.imp{border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:10px;padding:12px 14px;margin:0 0 12px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+.imp span{flex:1 1 260px;font-size:14px}
 .btn.sure{background:var(--danger);color:#fff}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .cuenta{font-size:12.5px;color:var(--muted);margin:10px 0}
@@ -170,8 +172,10 @@ header h1{overflow:hidden;text-overflow:ellipsis}
     <button class="btn bulk" id="bulkOn" type="button" hidden></button><button class="btn bulk off" id="bulkOff" type="button" hidden></button>
     <button class="btn pri" id="nuevo" type="button">+ Agregar producto</button>
     <button class="btn" id="bajar" type="button" title="Descarga todos tus productos en un archivo para revisarlos o mandárselos a Claude">Descargar lista</button>
+    <button class="btn" id="impBtn" type="button" title="Agrega productos desde un archivo .json que te prepara Claude">Importar productos</button><input type="file" id="impFile" accept=".json,application/json" hidden>
   </div></div>
   <div class="wrap">
+    <div class="imp" id="impAviso" hidden></div>
     <p class="cuenta" id="cuenta">Cargando productos…</p>
     <div class="lista" id="lista"></div>
   </div>
@@ -245,7 +249,7 @@ $("#salir").onclick=async()=>{try{await api("/api/dueno/salir",{})}catch(e){}ver
 
 async function cargar(){
   await cargarCats();
-  try{const r=await fetch("/api/productos",{cache:"no-store"});const j=await r.json();if(!j.ok)throw 0;P=j.productos;llenar();pintar();desdePagina()}
+  try{const r=await fetch("/api/productos",{cache:"no-store"});const j=await r.json();if(!j.ok)throw 0;P=j.productos;llenar();pintar();desdePagina();revisarPendientes()}
   catch(e){$("#cuenta").textContent="No se pudieron cargar los productos. Revisa tu conexión y recarga la página."}
 }
 // Viene de la página con "Editar" o "+ Agregar producto"
@@ -393,6 +397,46 @@ $("#bajar").onclick=()=>{
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="productos-construmart-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
   toast("Lista descargada. Mándasela a Claude para revisarla.");
 };
+// ===== Importar productos (archivos .json que prepara Claude) =====
+// Un producto que ya existe (mismo ID) se actualiza; los demás se agregan.
+let importando=false;
+async function importar(lista,titulo){
+  if(importando)return;
+  const L=(Array.isArray(lista)?lista:[]).filter(p=>p&&typeof p==="object"&&p.id&&p.name&&p.cat);
+  if(!L.length){toast("Ese archivo no trae productos.");return}
+  const ya=L.filter(p=>P.some(x=>x.id===p.id)).length,nuevos=L.length-ya;
+  if(!confirm(`${titulo||"Importar productos"}\n\n${nuevos} producto${nuevos===1?"":"s"} nuevo${nuevos===1?"":"s"}${ya?` y ${ya} que ya tienes (se actualizan)`:""}.\n\n¿Los agrego a la página?`))return;
+  importando=true;let ok=0;const mal=[];
+  for(const [i,p] of L.entries()){
+    $("#cuenta").textContent=`Importando ${i+1} de ${L.length}: ${p.name}…`;
+    try{await guardarP(p);ok++}catch(e){if(e.message==="sin_sesion"){importando=false;return}mal.push(p.name)}
+  }
+  importando=false;llenar();pintar();revisarPendientes();
+  toast(`Listo: ${ok} producto${ok===1?"":"s"} importado${ok===1?"":"s"}`+(mal.length?` · ${mal.length} no se pudieron`:""));
+  if(mal.length)alert("No se pudieron importar:\n\n"+mal.join("\n")+"\n\nRevisa que su categoría exista y vuelve a intentarlo.");
+}
+$("#impBtn").onclick=()=>{$("#impFile").value="";$("#impFile").click()};
+$("#impFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
+  let d;try{d=JSON.parse(await f.text())}catch(err){toast("Ese archivo no se puede leer. Debe ser el .json que te pasó Claude.");return}
+  await importar(Array.isArray(d)?d:d.productos,f.name)});
+// Paquetes listos para importar que Claude deja en la página (/importar/lista.json)
+async function revisarPendientes(){
+  const box=$("#impAviso");
+  try{
+    const r=await fetch("/importar/lista.json",{cache:"no-store"});if(!r.ok)throw 0;const lista=await r.json();
+    const pend=[];
+    for(const x of Array.isArray(lista)?lista:[]){
+      if(!x||!/^\/importar\/[\w-]+\.json$/.test(x.archivo||""))continue;
+      const rr=await fetch(x.archivo,{cache:"no-store"});if(!rr.ok)continue;const ps=await rr.json();
+      const faltan=(Array.isArray(ps)?ps:[]).filter(p=>p&&p.id&&!P.some(q=>q.id===p.id));
+      if(faltan.length)pend.push({titulo:String(x.titulo||x.archivo),ps,faltan:faltan.length});
+    }
+    if(!pend.length){box.hidden=true;box.innerHTML="";return}
+    box.innerHTML=pend.map((x,i)=>`<span>📦 <b>Listo para agregar:</b> ${esc(x.titulo)} · ${x.faltan} producto${x.faltan===1?"":"s"} nuevo${x.faltan===1?"":"s"}</span><button class="btn pri sm" type="button" data-imp="${i}">Agregar a la página</button>`).join("");
+    box.hidden=false;
+    box.onclick=e=>{const b=e.target.closest("[data-imp]");if(b){const x=pend[+b.dataset.imp];importar(x.ps,x.titulo)}};
+  }catch(e){box.hidden=true}
+}
 // Solo se cierra si el clic empieza y termina en lo oscuro
 let downOnVeil=false;
 $("#veil").addEventListener("pointerdown",e=>{downOnVeil=e.target.id==="veil"});
