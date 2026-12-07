@@ -572,6 +572,17 @@ details[open]>summary .dchev{transform:rotate(180deg)}
 .cli-bar button{flex:none;border:1px solid #ffffff66;background:transparent;color:#fff;border-radius:6px;padding:5px 12px;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer}
 .cprecio{margin-top:8px;font-family:var(--display);font-weight:900;font-size:19px;line-height:1.1;color:var(--ink)}
 .cprecio small{display:block;font-family:var(--body);font-size:11px;font-weight:600;color:#16a34a;margin-top:2px}
+.esc-tabla{margin-top:16px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.esc-fila{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--line)}
+.esc-fila span small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.esc-th{border-top:0;background:var(--band);color:#fff;font-weight:700;font-size:13px}
+.esc-fila b{font-family:var(--display);font-size:16px;white-space:nowrap}
+.esc-fila b.b2{color:var(--accent,#f26a1b)}
+.esc-fila b.b3{color:#15803d}
+.esc-notas{margin-top:14px;display:grid;gap:8px}
+.esc-notas p{margin:0;background:var(--soft);border-radius:8px;padding:10px 12px;font-size:13.5px}
+.cprecio a.ahorra{display:block;margin-top:4px;font-family:var(--body);font-size:11.5px;font-weight:600;color:var(--accent,#f26a1b);text-decoration:none;line-height:1.3}
+.qtotal a.ton-mas{color:var(--accent,#f26a1b);font-weight:700;white-space:nowrap}
 .cprecio small.ton{color:var(--accent,#f26a1b)}
 .qtotal small.ton-ok{color:#15803d;font-weight:600;font-size:13px}
 .qtotal small.ton-falta{color:var(--ink);background:var(--accent-soft,#fff1e8);border:1px solid #f7c7a6;border-radius:6px;padding:8px 10px;font-size:13px;margin-top:8px}
@@ -1527,6 +1538,7 @@ function msg(){
   if(prods.length){L.push("",`*PRODUCTOS (${prods.length})*`);prods.forEach(it=>{const p=byId(it.id);L.push(`▪ *${qtyTxt(p,it.qty)}* — ${detail(p,it)}${cliLinea(it)}`)})}
   if(extra.length){L.push("",`*POR CONSEGUIR (${extra.length})*`,"_No están en la página, ¿los pueden conseguir?_");extra.forEach(it=>L.push(`▪ *${qtyTxt(prodOf(it),it.qty)}* — ${it.name}`))}
   if(form.notes)L.push("",`*Comentarios:* ${form.notes}`);
+  if(!CLI&&PUBQ){const t=cliTotal();if(t.n)L.push("",`*TOTAL ESTIMADO:* ${pesos(t.total)}`+(t.sin?` (${t.sin} producto${t.sin===1?"":"s"} por confirmar precio)`:""))}
   if(CLI){const t=cliTotal();if(t.n)L.push("",`*TOTAL CON MIS PRECIOS:* ${pesos(t.total)}${CLI.nota?" ("+CLI.nota.replace(/\.$/,"").toLowerCase()+")":""}`+(t.sin?` (${t.sin} producto${t.sin===1?"":"s"} por confirmar precio)`:""));L.push("","_"+AVISO_PRECIO.replace("tu pedido","el pedido")+"_","","Quedo en espera de confirmación de existencia. ¡Gracias!")}else L.push("","Quedo en espera de precio y existencia. ¡Gracias!");
   return L.join("\n");
 }
@@ -1743,6 +1755,21 @@ function dudaHTML(d){
   return `<details class="duda" id="duda-${d.id}" name="duda"${dudaOpen===d.id?" open":""}><summary>${esc(d.q)}<svg class="dchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="duda-a"><p>${d.a}</p>${nVer(d)?`<a href="#buscar" class="duda-ver" data-buscar="${esc(d.ver[0])}" data-scope="${d.ver[1]||""}">${esc(d.ver[2])} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="m9 6 6 6-6 6"/></svg></a>`:""}</div></details>`;
 }
+function viewPrecios(){
+  $("#view").innerHTML=`<div class="crumbs"><a href="#inicio">Inicio</a><span>›</span><span>Entre más compras, más ahorras</span></div>
+  <div class="dudas-head"><img src="marca/mart-guino-v2.png" alt="Mart" width="290" height="300"><div><span class="mart-tag">Precios Construmart</span><h1>Entre más compras, más ahorras</h1><p>Queremos ser el proveedor de todas tus obras. Por eso, en sacos de cemento, mortero, pegazulejo, cal y más, tu precio baja solo según cuánto llevas. Lo ves al momento en tu lista.</p></div></div>
+  <div class="esc-tabla"><div class="esc-fila esc-th"><span>En sacos llevas</span><span>Tu precio</span></div>
+    <div class="esc-fila"><span>Menos de ½ tonelada<small>Hasta 19 sacos de 25 kg</small></span><b>Precio 1</b></div>
+    <div class="esc-fila"><span>De ½ a 1 tonelada<small>De 20 a 39 sacos de 25 kg</small></span><b class="b2">Precio 2 · baja</b></div>
+    <div class="esc-fila"><span>1 tonelada o más<small>40 sacos de 25 kg o más</small></span><b class="b3">Precio 3 · baja aún más</b></div></div>
+  <div class="esc-notas">
+    <p>🧮 <b>Se vale combinar.</b> Cuentan todos los sacos de tu lista: por ejemplo, 20 de cemento y 20 de mortero de 25 kg ya son 1 tonelada.</p>
+    <p>👷 <b>¿Compras seguido?</b> Pide tu cuenta de cliente por WhatsApp y tendrás tu precio especial desde el primer saco.</p>
+    <p>🏪 <b>¿Tienes ferretería o constructora?</b> Escríbenos y te damos un precio a tu medida.</p>
+    <p class="aviso-precio">⚠️ ${AVISO_PRECIO}</p></div>
+  <p style="margin:18px 0 0"><a href="#construccion" class="btn btn-primary" style="display:inline-flex">Ver sacos y materiales ›</a> <a href="#cotizacion" class="btn btn-outline" style="display:inline-flex">Ir a mi lista</a></p>`;
+  $("#below").innerHTML="";
+}
 function viewDudas(){
   const cats=[{slug:"compras",name:"Compras y facturas"},{slug:"marcas",name:"Nuestras marcas"},...CATS].filter(c=>DUDAS.some(d=>d.cat===c.slug));
   $("#view").innerHTML=`<div class="crumbs"><a href="#inicio">Inicio</a><span>›</span><span>Pregúntale a Mart</span></div>
@@ -1791,48 +1818,68 @@ const AVISO_PRECIO="Precios sujetos a cambio sin previo aviso y a existencia. Al
 const pesos=n=>Number(n).toLocaleString("es-MX",{style:"currency",currency:"MXN"});
 const cliKey=(id,v)=>id+"|"+(v||"");
 const cliPrecio=(id,v)=>CLI&&CLI.precios?CLI.precios[cliKey(id,v)]:undefined;
-// Precio por tonelada: con 1,000 kg o más en sacos de Construcción, el cliente de medio mayoreo paga mayoreo en esos sacos
+// Precio 1, 2 y 3: según los kilos en sacos de Construcción, esos sacos bajan de precio (escalones que manda el servidor)
 const TON_KG=1000;
 const kgItem=(id,v)=>{const p=byId(id);if(!p||p.cat!=="construccion")return 0;for(const x of [v,p.spec]){const m=/(\d+(?:[.,]\d+)?)\s*(kilos?|kg)\b/i.exec(String(x||""));if(m)return parseFloat(m[1].replace(",","."))}return 0};
 const quoteKg=()=>quote.reduce((a,it)=>a+(it.custom?0:kgItem(it.id,it.variant)*it.qty),0);
-const tonPrecio=(id,v)=>CLI&&CLI.ton?CLI.ton[cliKey(id,v)]:undefined;
-const cliPrecioQ=(id,v,kg)=>{const b=cliPrecio(id,v);if(!(CLI&&CLI.ton&&kg>=TON_KG))return b;const t=tonPrecio(id,v);return t&&(!b||t<b)?t:b};
+const pasosCli=()=>CLI&&Array.isArray(CLI.ton)?CLI.ton.filter(x=>x&&x.p&&Object.keys(x.p).length):[];
+const tonPrecio=(id,v)=>{let r;pasosCli().forEach(x=>{const t=x.p[cliKey(id,v)];if(t)r={p:t,kg:x.kg}});return r};
+const cliPrecioQ=(id,v,kg)=>{let b=cliPrecio(id,v);pasosCli().forEach(x=>{if(kg>=x.kg){const t=x.p[cliKey(id,v)];if(t&&(!b||t<b))b=t}});return b};
 const kgTxt=n=>Math.round(n).toLocaleString("es-MX")+" kg";
-function tonAviso(kg){if(!CLI||!CLI.ton||!Object.keys(CLI.ton).length)return "";
-  if(kg>=TON_KG)return `<small class="ton-ok">✅ Llevas ${kgTxt(kg)} en sacos: tus sacos <b>ya bajaron de precio</b>.</small>`;
-  const f=TON_KG-kg;return `<small class="ton-falta">🏗️ ${kg>0?`Llevas ${kgTxt(kg)} en sacos. Te faltan <b>${kgTxt(f)}</b> (unos ${Math.ceil(f/25)} sacos de 25 kg)`:`Junta <b>1 tonelada</b> en sacos (por ejemplo 40 sacos de 25 kg)`} para que tus sacos <b>bajen aún más de precio</b>.</small>`}
-function cliLinea(it){if(!CLI||it.custom)return "";const pr=cliPrecioQ(it.id,it.variant,quoteKg());return pr?` · ${pesos(pr)} por ${unitOf(byId(it.id),1)} = *${pesos(pr*it.qty)}*`:" · _precio por confirmar_"}
-function cliTotal(){let total=0,n=0,sin=0;const kg=quoteKg();quote.forEach(it=>{if(it.custom){sin++;return}const pr=cliPrecioQ(it.id,it.variant,kg);if(pr){total+=pr*it.qty;n++}else sin++});return {total,n,sin}}
+const tonTxt=kg=>kg>=1000?"1 tonelada":kg===500?"½ tonelada":kgTxt(kg);
+// Sin cuenta: Precio 1 para todos y el precio de la lista según sus kilos
+let PUB=null,PUBQ=null,_pubSig="",_pubT=0;
+const pubPasos=()=>PUB&&PUB.pasos||[500,1000];
+const quoteSig=()=>quote.filter(i=>!i.custom).map(i=>i.id+"|"+i.variant+"|"+i.qty).join(";");
+const pubPrecioQ=it=>PUBQ&&PUBQ.sig===quoteSig()?PUBQ.precios[cliKey(it.id,it.variant)]:undefined;
+const precioQ=it=>it.custom?undefined:CLI?cliPrecioQ(it.id,it.variant,quoteKg()):pubPrecioQ(it);
+function pubLista(){if(CLI||!PUB)return;const sig=quoteSig();if(PUBQ&&PUBQ.sig===sig)return;if(sig===_pubSig)return;_pubSig=sig;clearTimeout(_pubT);
+  _pubT=setTimeout(async()=>{try{const r=await fetch("/api/precios-lista",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({items:quote.filter(i=>!i.custom).map(i=>({id:i.id,v:i.variant,q:i.qty}))})});const j=await r.json();if(j.ok&&sig===quoteSig()){PUBQ={sig,precios:j.precios||{}};if($("#qbody"))renderQuote()}}catch(e){}},350)}
+async function pubServidor(){try{const r=await fetch("/api/precios-publicos",{cache:"no-store"});const j=await r.json();if(j.ok){PUB={precios:j.precios||{},pasos:j.pasos};cliPintar();if($("#qbody"))renderQuote()}}catch(e){}}
+function tonAviso(kg){const pasos=CLI?pasosCli().map(x=>x.kg):(PUB?pubPasos():[]);if(!pasos.length)return "";
+  const sig=pasos.find(x=>kg<x);const mas=`<a href="#precios" class="ton-mas">Ver cómo funciona</a>`;
+  if(!sig)return `<small class="ton-ok">✅ Llevas ${kgTxt(kg)} en sacos: tus sacos <b>ya bajaron de precio</b>. ${mas}</small>`;
+  const f=sig-kg;return `<small class="ton-falta">🏗️ ${kg>0?`Llevas ${kgTxt(kg)} en sacos. Te faltan <b>${kgTxt(f)}</b> (${Math.ceil(f/25)===1?"1 saco":"unos "+Math.ceil(f/25)+" sacos"} de 25 kg)`:`Junta <b>${tonTxt(sig)}</b> en sacos (por ejemplo ${Math.ceil(sig/25)} sacos de 25 kg)`} para que tus sacos <b>bajen ${kg>=pasos[0]||CLI?"aún más ":""}de precio</b>. ${mas}</small>`}
+function cliLinea(it){if(it.custom||(!CLI&&!PUBQ))return "";const pr=precioQ(it);return pr?` · ${pesos(pr)} por ${unitOf(byId(it.id),1)} = *${pesos(pr*it.qty)}*`:" · _precio por confirmar_"}
+function cliTotal(){let total=0,n=0,sin=0;quote.forEach(it=>{if(it.custom){sin++;return}const pr=precioQ(it);if(pr){total+=pr*it.qty;n++}else sin++});return {total,n,sin}}
 function cliQuote(){
   const tb=$("#qbody");if(!tb)return;
   let box=$("#qtotal");
-  if(!CLI){if(box)box.remove();return}
+  if(!CLI&&!PUB){if(box)box.remove();return}
+  if(!CLI)pubLista();
   [...tb.querySelectorAll("tr")].forEach((tr,ix)=>{const it=quote[ix];if(!it)return;const td=tr.children[1];if(!td)return;
-    const pr=it.custom?undefined:cliPrecioQ(it.id,it.variant,quoteKg());
-    td.insertAdjacentHTML("beforeend",pr?`<small class="cli-p">${pesos(pr)} por ${unitOf(byId(it.id),1)} · <b>${pesos(pr*it.qty)}</b></small>`:`<small class="cli-p sin">Precio por confirmar</small>`)});
+    const pr=precioQ(it);
+    td.insertAdjacentHTML("beforeend",pr?`<small class="cli-p">${pesos(pr)} por ${unitOf(byId(it.id),1)} · <b>${pesos(pr*it.qty)}</b></small>`:`<small class="cli-p sin">${!CLI&&!it.custom&&!PUBQ?"Calculando precio…":"Precio por confirmar"}</small>`)});
   if(!box){const t=tb.closest(".tablebox");if(!t)return;t.insertAdjacentHTML("afterend",`<div class="qtotal" id="qtotal"></div>`);box=$("#qtotal")}
   const t=cliTotal();
   box.hidden=!quote.length;
-  box.innerHTML=`<div><span>Total con tus precios</span><strong>${pesos(t.total)}</strong></div>${tonAviso(quoteKg())}${t.sin?`<small>${t.sin} producto${t.sin===1?"":"s"} sin precio: te lo confirmamos en tu pedido.</small>`:""}${CLI.nota?`<small>${esc(CLI.nota)}</small>`:""}<small class="aviso-precio">⚠️ ${AVISO_PRECIO}</small>`;
+  box.innerHTML=`<div><span>${CLI?"Total con tus precios":"Total estimado"}</span><strong>${pesos(t.total)}</strong></div>${tonAviso(quoteKg())}${t.sin?`<small>${t.sin} producto${t.sin===1?"":"s"} sin precio: te lo confirmamos en tu pedido.</small>`:""}${CLI&&CLI.nota?`<small>${esc(CLI.nota)}</small>`:!CLI?"<small>Precios con IVA incluido.</small>":""}<small class="aviso-precio">⚠️ ${AVISO_PRECIO}</small>`;
 }
 // Precio en cada tarjeta de producto
 function cliCard(card){
   const p=byId(card.dataset.id);if(!p)return;
   let el=card.querySelector(".cprecio");
-  if(!CLI){if(el)el.remove();return}
   const sel=card.querySelector("select");
+  const vs0=p.variants&&p.variants.length>1?p.variants:[p.spec||(p.variants||[])[0]||""];
+  if(!CLI){if(!PUB){if(el)el.remove();return}
+    const vv=sel&&sel.value?[sel.value]:vs0;const ps=vv.map(v=>PUB.precios[cliKey(p.id,v)]).filter(Boolean);
+    if(!ps.length){if(el)el.remove();return}
+    const saco=vv.some(v=>kgItem(p.id,v)>0);
+    const h=`${vv.length>1&&Math.min(...ps)!==Math.max(...ps)?"Desde ":""}${pesos(Math.min(...ps))}<small>Precio 1${sel&&sel.value?" · "+esc(sel.value):""}</small><a href="#precios" class="ahorra">💰 ${saco?"Baja más al llevar ½ tonelada":"Entre más compras, más ahorras"} · <u>Ver más</u></a>`;
+    if(!el){const foot=card.querySelector(".foot");if(!foot)return;foot.insertAdjacentHTML("beforebegin",`<div class="cprecio"></div>`);el=card.querySelector(".cprecio")}
+    if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}return}
   const vs=p.variants&&p.variants.length>1?p.variants:[p.spec||(p.variants||[])[0]||""];
   let html;
   if(sel&&sel.value){const pr=cliPrecio(p.id,sel.value);html=pr?`${pesos(pr)}<small>Tu precio · ${esc(sel.value)}</small>`:`<span class="sin">Precio por confirmar</span>`}
   else{const ps=vs.map(v=>cliPrecio(p.id,v)).filter(Boolean);
     html=!ps.length?`<span class="sin">Precio por confirmar</span>`:vs.length>1?`${ps.length>1&&Math.min(...ps)!==Math.max(...ps)?"Desde ":""}${pesos(Math.min(...ps))}<small>Tu precio${ps.length<vs.length?" · algunas medidas":""}</small>`:`${pesos(ps[0])}<small>Tu precio</small>`}
-  {const vv=sel&&sel.value?[sel.value]:vs;const tp=vv.map(v=>tonPrecio(p.id,v)).filter(Boolean);if(tp.length)html+=`<small class="ton">${pesos(Math.min(...tp))} desde 1 tonelada</small>`}
+  {const vv=sel&&sel.value?[sel.value]:vs;const tp=vv.map(v=>tonPrecio(p.id,v)).filter(Boolean);if(tp.length){const m=tp.reduce((a,b)=>b.p<a.p?b:a);html+=`<small class="ton">${pesos(m.p)} desde ${tonTxt(m.kg)}</small>`}}
   if(!el){const foot=card.querySelector(".foot");if(!foot)return;foot.insertAdjacentHTML("beforebegin",`<div class="cprecio"></div>`);el=card.querySelector(".cprecio")}
   if(el.dataset.h!==html){el.innerHTML=html;el.dataset.h=html}
 }
 let cliRaf=0;
 function cliPintar(){cancelAnimationFrame(cliRaf);cliRaf=requestAnimationFrame(()=>{document.querySelectorAll(".card[data-id]").forEach(cliCard)})}
-new MutationObserver(()=>{if(CLI||document.querySelector(".cprecio"))cliPintar()}).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(()=>{if(CLI||PUB||document.querySelector(".cprecio"))cliPintar()}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener("change",e=>{const c=e.target.closest&&e.target.closest(".card[data-id]");if(c&&e.target.tagName==="SELECT")cliCard(c)});
 function cliSet(c){
   CLI=c;
@@ -1886,7 +1933,7 @@ document.addEventListener("click",async e=>{
   if(e.target.closest("#cliSalir")){try{await fetch("/api/salir",{method:"POST",credentials:"same-origin"})}catch(err){}tokSet(null);cliSet(null);toast("Saliste de tu sesión de cliente.")}
 });
 (async()=>{try{const r=await fetch("/api/sesion",{credentials:"same-origin",cache:"no-store"});if(!r.ok)return;const j=await r.json();if(!j||j.ok!==true)return;
-  $("#cliBtn").hidden=false;SRV=true;cotizHist();try{if(location.search)history.replaceState(null,"",location.pathname+location.hash)}catch(e){}catsServidor();dudasServidor();contactoServidor();prodServidor();bannersServidor();if(j.cliente)cliSet(j.cliente);if(j.dueno)duenoSet(true)}catch(e){}})();
+  $("#cliBtn").hidden=false;SRV=true;cotizHist();try{if(location.search)history.replaceState(null,"",location.pathname+location.hash)}catch(e){}catsServidor();dudasServidor();contactoServidor();prodServidor();bannersServidor();pubServidor();if(j.cliente)cliSet(j.cliente);if(j.dueno)duenoSet(true)}catch(e){}})();
 // ===== Precios del cliente al día: si el dueño cambia precios, se ven al volver a la página o cada 2 minutos =====
 let _cliHora=Date.now();
 async function cliRefrescar(){if(!CLI||!SRV||Date.now()-_cliHora<30000)return;_cliHora=Date.now();
@@ -2049,7 +2096,7 @@ function viewPedido(){
   $("#below").innerHTML="";
 }
 function prTotales(){let n=0,t=0,sin=0;const fs=[...document.querySelectorAll(".pr-fila")];let kg=quoteKg();fs.forEach(f=>{const q=parseInt(f.querySelector(".pr-c").value,10)||0;if(q>0){const [id,...r]=f.dataset.k.split("|");kg+=kgItem(id,r.join("|"))*q}});fs.forEach(f=>{const q=parseInt(f.querySelector(".pr-c").value,10)||0;f.classList.toggle("on",q>0);if(q>0){n++;const [id,...r]=f.dataset.k.split("|");const pr=cliPrecioQ(id,r.join("|"),kg);pr?t+=pr*q:sin++}});
-  const b=$("#prAdd");if(!b)return;b.disabled=!n;$("#prN").textContent=`${n} producto${n===1?"":"s"}`;$("#prT").textContent=n?`Total con tus precios: ${pesos(t)}${sin?` · ${sin} por confirmar`:""}${CLI&&CLI.ton&&Object.keys(CLI.ton).length?(kg>=TON_KG?" · ✅ Precio por tonelada aplicado":kg>0?` · Te faltan ${kgTxt(TON_KG-kg)} para bajar el precio`:""):""} · Sujeto a cambio`:""}
+  const b=$("#prAdd");if(!b)return;b.disabled=!n;$("#prN").textContent=`${n} producto${n===1?"":"s"}`;$("#prT").textContent=n?`Total con tus precios: ${pesos(t)}${sin?` · ${sin} por confirmar`:""}${(()=>{const ps=pasosCli().map(x=>x.kg);if(!ps.length)return "";const sg=ps.find(x=>kg<x);return !sg?" · ✅ Precio por volumen aplicado":kg>0?` · Te faltan ${kgTxt(sg-kg)} para bajar el precio`:""})()} · Sujeto a cambio`:""}
 document.addEventListener("input",e=>{
   if(e.target.id==="prBuscar"){const q=norm(e.target.value.trim());document.querySelectorAll(".pr-fila").forEach(f=>f.hidden=!!q&&!f.dataset.q.includes(q));document.querySelectorAll(".pr-grupo").forEach(g=>{let n=g.nextElementSibling,vis=false;while(n&&n.classList.contains("pr-fila")){if(!n.hidden)vis=true;n=n.nextElementSibling}g.hidden=!vis});return}
   if(e.target.classList.contains("pr-c")){e.target.value=e.target.value.replace(/\D/g,"").slice(0,5);prTotales()}});
@@ -2193,6 +2240,7 @@ function route(){
   else if(h==="cotizacion") viewQuote();
   else if(h==="recoge") viewPickup();
   else if(h==="dudas") viewDudas();
+  else if(h==="precios") viewPrecios();
   else if(h==="nuevos") viewNuevos();
   else if(h==="pedido-rapido"&&window.PEDIDO_RAPIDO) viewPedido();
   else if(h==="mis-cotizaciones") viewMisCot();
