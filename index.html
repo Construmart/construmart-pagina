@@ -1799,8 +1799,8 @@ const tonPrecio=(id,v)=>CLI&&CLI.ton?CLI.ton[cliKey(id,v)]:undefined;
 const cliPrecioQ=(id,v,kg)=>{const b=cliPrecio(id,v);if(!(CLI&&CLI.ton&&kg>=TON_KG))return b;const t=tonPrecio(id,v);return t&&(!b||t<b)?t:b};
 const kgTxt=n=>Math.round(n).toLocaleString("es-MX")+" kg";
 function tonAviso(kg){if(!CLI||!CLI.ton||!Object.keys(CLI.ton).length)return "";
-  if(kg>=TON_KG)return `<small class="ton-ok">✅ Llevas ${kgTxt(kg)} en sacos: ya tienes <b>precio de mayoreo</b> en tus sacos.</small>`;
-  const f=TON_KG-kg;return `<small class="ton-falta">🏗️ ${kg>0?`Llevas ${kgTxt(kg)} en sacos. Te faltan <b>${kgTxt(f)}</b> (unos ${Math.ceil(f/25)} sacos de 25 kg)`:`Junta <b>1 tonelada</b> en sacos (por ejemplo 40 sacos de 25 kg)`} para tener <b>precio de mayoreo</b>.</small>`}
+  if(kg>=TON_KG)return `<small class="ton-ok">✅ Llevas ${kgTxt(kg)} en sacos: tus sacos <b>ya bajaron de precio</b>.</small>`;
+  const f=TON_KG-kg;return `<small class="ton-falta">🏗️ ${kg>0?`Llevas ${kgTxt(kg)} en sacos. Te faltan <b>${kgTxt(f)}</b> (unos ${Math.ceil(f/25)} sacos de 25 kg)`:`Junta <b>1 tonelada</b> en sacos (por ejemplo 40 sacos de 25 kg)`} para que tus sacos <b>bajen aún más de precio</b>.</small>`}
 function cliLinea(it){if(!CLI||it.custom)return "";const pr=cliPrecioQ(it.id,it.variant,quoteKg());return pr?` · ${pesos(pr)} por ${unitOf(byId(it.id),1)} = *${pesos(pr*it.qty)}*`:" · _precio por confirmar_"}
 function cliTotal(){let total=0,n=0,sin=0;const kg=quoteKg();quote.forEach(it=>{if(it.custom){sin++;return}const pr=cliPrecioQ(it.id,it.variant,kg);if(pr){total+=pr*it.qty;n++}else sin++});return {total,n,sin}}
 function cliQuote(){
@@ -2049,7 +2049,7 @@ function viewPedido(){
   $("#below").innerHTML="";
 }
 function prTotales(){let n=0,t=0,sin=0;const fs=[...document.querySelectorAll(".pr-fila")];let kg=quoteKg();fs.forEach(f=>{const q=parseInt(f.querySelector(".pr-c").value,10)||0;if(q>0){const [id,...r]=f.dataset.k.split("|");kg+=kgItem(id,r.join("|"))*q}});fs.forEach(f=>{const q=parseInt(f.querySelector(".pr-c").value,10)||0;f.classList.toggle("on",q>0);if(q>0){n++;const [id,...r]=f.dataset.k.split("|");const pr=cliPrecioQ(id,r.join("|"),kg);pr?t+=pr*q:sin++}});
-  const b=$("#prAdd");if(!b)return;b.disabled=!n;$("#prN").textContent=`${n} producto${n===1?"":"s"}`;$("#prT").textContent=n?`Total con tus precios: ${pesos(t)}${sin?` · ${sin} por confirmar`:""}${CLI&&CLI.ton&&Object.keys(CLI.ton).length?(kg>=TON_KG?" · ✅ Precio de mayoreo por tonelada":kg>0?` · Te faltan ${kgTxt(TON_KG-kg)} para mayoreo`:""):""} · Sujeto a cambio`:""}
+  const b=$("#prAdd");if(!b)return;b.disabled=!n;$("#prN").textContent=`${n} producto${n===1?"":"s"}`;$("#prT").textContent=n?`Total con tus precios: ${pesos(t)}${sin?` · ${sin} por confirmar`:""}${CLI&&CLI.ton&&Object.keys(CLI.ton).length?(kg>=TON_KG?" · ✅ Precio por tonelada aplicado":kg>0?` · Te faltan ${kgTxt(TON_KG-kg)} para bajar el precio`:""):""} · Sujeto a cambio`:""}
 document.addEventListener("input",e=>{
   if(e.target.id==="prBuscar"){const q=norm(e.target.value.trim());document.querySelectorAll(".pr-fila").forEach(f=>f.hidden=!!q&&!f.dataset.q.includes(q));document.querySelectorAll(".pr-grupo").forEach(g=>{let n=g.nextElementSibling,vis=false;while(n&&n.classList.contains("pr-fila")){if(!n.hidden)vis=true;n=n.nextElementSibling}g.hidden=!vis});return}
   if(e.target.classList.contains("pr-c")){e.target.value=e.target.value.replace(/\D/g,"").slice(0,5);prTotales()}});
