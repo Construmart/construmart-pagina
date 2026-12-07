@@ -10,6 +10,13 @@ import DATOS from "./privado/clientes.json";
 
 const COOKIE = "cm_cliente";
 const NIVELES = ["publico", "medio", "mayoreo", "ferreteria"];
+// Precio por tonelada: un cliente de medio mayoreo que junta 1,000 kg en sacos de Construcción paga mayoreo en esos sacos
+const TON_KG = 1000;
+const kgDe = (p, v) => {
+  if (!p || p.cat !== "construccion") return 0;
+  for (const s of [v, p.spec]) { const m = /(\d+(?:[.,]\d+)?)\s*(kilos?|kg)\b/i.exec(String(s || "")); if (m) return parseFloat(m[1].replace(",", ".")); }
+  return 0;
+};
 const COOKIE_ADMIN = "cm_dueno";
 const DIAS = 30;
 const enc = new TextEncoder();
@@ -91,7 +98,7 @@ async function sesionDueno(request, env) {
 }
 
 const CATS_DEF = ["construccion", "metal", "mallas"];
-const publico = async (env, usuario, c) => ({ usuario, nombre: c.n, cats: Array.isArray(c.cats) ? c.cats : CATS_DEF, precios: await bandeja(env).preciosDe(c.nivel, c.p, c.esp, c.nc), nota: DATOS.nota || "" });
+const publico = async (env, usuario, c) => ({ usuario, nombre: c.n, cats: Array.isArray(c.cats) ? c.cats : CATS_DEF, precios: await bandeja(env).preciosDe(c.nivel, c.p, c.esp, c.nc), ton: await bandeja(env).tonelada(c), nota: DATOS.nota || "" });
 
 // ===== Bandeja de cotizaciones (se guarda en Cloudflare) =====
 const txt = (v, max) => String(v ?? "").slice(0, max);
@@ -187,6 +194,33 @@ export class Bandeja extends DurableObject {
       }
     }
     return Object.assign(out, especiales || {});
+  }
+
+  // Precios de mayoreo de los sacos de Construcción para un cliente de medio mayoreo (se aplican al juntar 1 tonelada)
+  async tonelada(c) {
+    if (!c || c.nivel !== "medio") return null;
+    const todas = await this.listasTodas();
+    const pt = await this.productosTodos();
+    const out = {};
+    for (const p of pt.productos || []) {
+      if (p.cat !== "construccion" || !todas[p.id]) continue;
+      for (const [v, arr] of Object.entries(todas[p.id])) if (kgDe(p, v) > 0 && arr[2] > 0) out[p.id + "|" + v] = arr[2];
+    }
+    return out;
+  }
+  // Aplica la tonelada a una lista de renglones {id, v, q}: si suman 1,000 kg o más, los sacos bajan a mayoreo
+  async conTonelada(c, items, precios) {
+    const t = await this.tonelada(c);
+    if (!t) return { precios, kg: 0, ton: false };
+    const pt = await this.productosTodos();
+    const byId = {};
+    for (const p of pt.productos || []) byId[p.id] = p;
+    let kg = 0;
+    for (const it of items) if (!it.custom) kg += kgDe(byId[it.id], it.v) * (Number(it.q) || 0);
+    if (kg < TON_KG) return { precios, kg, ton: false };
+    const out = { ...precios };
+    for (const [k, x] of Object.entries(t)) if (!out[k] || x < out[k]) out[k] = x;
+    return { precios: out, kg, ton: true };
   }
 
   // ===== Categorías =====
@@ -309,13 +343,16 @@ async function recibirCotizacion(request, env) {
   const items = Array.isArray(b.items) ? b.items.slice(0, 150) : [];
   if (!items.length) return json({ ok: false, error: "vacia" }, 400);
   const s = await sesionCliente(request, env);
-  const precios = s ? await bandeja(env).preciosDe(s.c.nivel, s.c.p, s.c.esp, s.c.nc) : {};
+  let precios = s ? await bandeja(env).preciosDe(s.c.nivel, s.c.p, s.c.esp, s.c.nc) : {};
+  let ton = false;
+  if (s) { const r = await bandeja(env).conTonelada(s.c, items.map((it) => ({ id: txt(it.id, 40), v: txt(it.v, 80), q: Number(it.q) || 0, custom: !!it.custom })), precios); precios = r.precios; ton = r.ton; }
   const q = {
     id: nuevoId(), token: nuevoToken(), fecha: Date.now(), estado: "pendiente",
     folio: txt(b.folio, 30), nombre: txt(b.nombre, 80), telefono: txt(b.telefono, 30),
     sucursal: txt(b.sucursal, 60), recoge: txt(b.recoge, 80), notas: txt(b.notas, 1000), factura: !!b.factura,
     entrega: ["envio", "recoger", "cotizar"].includes(b.entrega) ? b.entrega : "recoger", direccion: txt(b.direccion, 400),
     cliente: s ? { usuario: s.usuario, nombre: s.c.n } : null,
+    ...(ton ? { ton: true } : {}),
     items: items.map((it) => {
       const id = txt(it.id, 40), v = txt(it.v, 80);
       const pc = !it.custom && precios[`${id}|${v}`];
@@ -687,7 +724,8 @@ async function api(request, env, url) {
         const stub = bandeja(env);
         const cli = q.cliente ? await stub.cliente(q.cliente.usuario) : null;
         const nivel = cli && cli.nivel ? cli.nivel : "publico";
-        const lp = await stub.preciosDe(nivel, cli ? cli.p : null, cli && cli.esp, cli && cli.nc);
+        let lp = await stub.preciosDe(nivel, cli ? cli.p : null, cli && cli.esp, cli && cli.nc);
+        if (cli) lp = (await stub.conTonelada(cli, q.items, lp)).precios;
         const sug = q.items.map((it) => (it.custom ? null : lp[`${it.id}|${it.v}`] || null));
         return json({ ok: true, cotizacion: sinToken, sugeridos: sug, nivel });
       }
