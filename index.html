@@ -1397,7 +1397,7 @@ function viewHome(){
     <button class="arrow r" type="button" data-slide="1" aria-label="Siguiente"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m9 6 6 6-6 6"/></svg></button>
     <div class="dots">${SLIDES.map((_,i)=>`<button type="button" data-dot="${i}" class="${i===slideIx?"on":""}" aria-label="Ir a la imagen ${i+1}"></button>`).join("")}</div>
   </section>
-  <a class="ahorra-strip" href="#precios"><img src="marca/mart-feliz-v2.png" alt="" width="84" height="84"><span><b>💰 Entre más compras, más ahorras</b><small>En sacos de cemento, mortero, pegazulejo y más, tu precio baja desde ½ tonelada. Se vale combinar.</small></span><em>Ver cómo funciona ›</em></a>
+  <a class="ahorra-strip" href="#precios"><img src="marca/mart-feliz-v2.png" alt="" width="84" height="84"><span><b>💰 Entre más compras, más ahorras</b><small>Queremos ser el proveedor de todos tus proyectos: en sacos de cemento, mortero, pegazulejo y más, tu precio baja desde ½ tonelada. Se vale combinar.</small></span><em>Ver cómo funciona ›</em></a>
   <a class="envio-strip" href="#cotizacion" data-envio="1"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span><b>Envío a domicilio</b><small>Te llevamos tu material a tu casa u obra. Pídelo al cotizar.</small></span><em>Cotizar con envío ›</em></a>
   ${nuevosStrip()}
   <section class="mcats" aria-label="Categorías">
@@ -1765,7 +1765,7 @@ function dudaHTML(d){
 }
 function viewPrecios(){
   $("#view").innerHTML=`<div class="crumbs"><a href="#inicio">Inicio</a><span>›</span><span>Entre más compras, más ahorras</span></div>
-  <div class="dudas-head"><img src="marca/mart-guino-v2.png" alt="Mart" width="290" height="300"><div><span class="mart-tag">Precios Construmart</span><h1>Entre más compras, más ahorras</h1><p>Queremos ser el proveedor de todas tus obras. Por eso, en sacos de cemento, mortero, pegazulejo, cal y más, tu precio baja según cuánto llevas. Tu lista te avisa cuando calificas y te confirmamos el precio por WhatsApp.</p></div></div>
+  <div class="dudas-head"><img src="marca/mart-guino-v2.png" alt="Mart" width="290" height="300"><div><span class="mart-tag">Precios Construmart</span><h1>Entre más compras, más ahorras</h1><p>Queremos ser el proveedor de todos tus proyectos. Por eso, en sacos de cemento, mortero, pegazulejo, cal y más, tu precio baja según cuánto llevas. Tu lista te avisa cuando calificas y te confirmamos el precio por WhatsApp.</p></div></div>
   <div class="esc-tabla"><div class="esc-fila esc-th"><span>En sacos llevas</span><span>Tu precio</span></div>
     <div class="esc-fila"><span>Menos de ½ tonelada<small>Hasta 19 sacos de 25 kg</small></span><b>Precio 1</b></div>
     <div class="esc-fila"><span>De ½ a 1 tonelada<small>De 20 a 39 sacos de 25 kg</small></span><b class="b2">Precio 2 · baja</b></div>
