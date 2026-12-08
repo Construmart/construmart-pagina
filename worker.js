@@ -362,7 +362,7 @@ async function recibirCotizacion(request, env) {
   let precios = s ? await bandeja(env).preciosDe(s.c.nivel, s.c.p, s.c.esp, s.c.nc) : {};
   if (!s) precios = await bandeja(env).preciosPublicos();
   let ton = false;
-  { const r = await bandeja(env).conTonelada(s ? s.c : null, items.map((it) => ({ id: txt(it.id, 40), v: txt(it.v, 80), q: Number(it.q) || 0, custom: !!it.custom })), precios); precios = r.precios; ton = r.ton; }
+  if (s) { const r = await bandeja(env).conTonelada(s.c, items.map((it) => ({ id: txt(it.id, 40), v: txt(it.v, 80), q: Number(it.q) || 0, custom: !!it.custom })), precios); precios = r.precios; ton = r.ton; }
   const q = {
     id: nuevoId(), token: nuevoToken(), fecha: Date.now(), estado: "pendiente",
     folio: txt(b.folio, 30), nombre: txt(b.nombre, 80), telefono: txt(b.telefono, 30),
@@ -501,19 +501,8 @@ async function api(request, env, url) {
   }
   // --- Productos (los lee la página) ---
   if (ruta === "/api/productos" && metodo === "GET") return productosPublicos(request, env, url);
-  // Precio 1 para todos; y el precio de una lista según sus kilos en sacos (Precio 2 y 3 solo se ven al llegar a la cantidad)
+  // Precio 1 para todos (Precio 2 y 3 solo los ven clientes con cuenta; a los demás se los confirman por WhatsApp)
   if (ruta === "/api/precios-publicos" && metodo === "GET") return json({ ok: true, precios: await bandeja(env).preciosPublicos(), pasos: PASOS.anon.map((x) => x[0]) });
-  if (ruta === "/api/precios-lista" && metodo === "POST") {
-    let b = {};
-    try { b = await request.json(); } catch (e) {}
-    const items = (Array.isArray(b.items) ? b.items.slice(0, 150) : []).map((it) => ({ id: txt(it.id, 40), v: txt(it.v, 80), q: Math.max(0, Math.min(100000, Number(it.q) || 0)) }));
-    const stub = bandeja(env);
-    const base = await stub.preciosPublicos();
-    const r = await stub.conTonelada(null, items, base);
-    const out = {};
-    for (const it of items) { const k = it.id + "|" + it.v; if (r.precios[k]) out[k] = r.precios[k]; }
-    return json({ ok: true, precios: out, kg: r.kg });
-  }
   const mf = ruta.match(/^\/api\/foto\/([a-z0-9]{8,40})$/);
   if (mf && metodo === "GET") {
     const f = await bandeja(env).foto(mf[1]);

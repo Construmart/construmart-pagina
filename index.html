@@ -1546,7 +1546,7 @@ function msg(){
   if(prods.length){L.push("",`*PRODUCTOS (${prods.length})*`);prods.forEach(it=>{const p=byId(it.id);L.push(`▪ *${qtyTxt(p,it.qty)}* — ${detail(p,it)}${cliLinea(it)}`)})}
   if(extra.length){L.push("",`*POR CONSEGUIR (${extra.length})*`,"_No están en la página, ¿los pueden conseguir?_");extra.forEach(it=>L.push(`▪ *${qtyTxt(prodOf(it),it.qty)}* — ${it.name}`))}
   if(form.notes)L.push("",`*Comentarios:* ${form.notes}`);
-  if(!CLI&&PUBQ){const t=cliTotal();if(t.n)L.push("",`*TOTAL ESTIMADO:* ${pesos(t.total)}`+(t.sin?` (${t.sin} producto${t.sin===1?"":"s"} por confirmar precio)`:""))}
+  if(!CLI&&PUB){const t=cliTotal();if(t.n)L.push("",`*TOTAL CON PRECIO 1:* ${pesos(t.total)}`+(t.sin?` (${t.sin} producto${t.sin===1?"":"s"} por confirmar precio)`:""));const kg=quoteKg(),n=pubNivel(kg);if(n)L.push(`*⭐ Califico para Precio ${n+1}* (llevo ${kgTxt(kg)} en sacos). ¿Me confirman el precio?`)}
   if(CLI){const t=cliTotal();if(t.n)L.push("",`*TOTAL CON MIS PRECIOS:* ${pesos(t.total)}${CLI.nota?" ("+CLI.nota.replace(/\.$/,"").toLowerCase()+")":""}`+(t.sin?` (${t.sin} producto${t.sin===1?"":"s"} por confirmar precio)`:""));L.push("","_"+AVISO_PRECIO.replace("tu pedido","el pedido")+"_","","Quedo en espera de confirmación de existencia. ¡Gracias!")}else L.push("","Quedo en espera de precio y existencia. ¡Gracias!");
   return L.join("\n");
 }
@@ -1765,14 +1765,14 @@ function dudaHTML(d){
 }
 function viewPrecios(){
   $("#view").innerHTML=`<div class="crumbs"><a href="#inicio">Inicio</a><span>›</span><span>Entre más compras, más ahorras</span></div>
-  <div class="dudas-head"><img src="marca/mart-guino-v2.png" alt="Mart" width="290" height="300"><div><span class="mart-tag">Precios Construmart</span><h1>Entre más compras, más ahorras</h1><p>Queremos ser el proveedor de todas tus obras. Por eso, en sacos de cemento, mortero, pegazulejo, cal y más, tu precio baja solo según cuánto llevas. Lo ves al momento en tu lista.</p></div></div>
+  <div class="dudas-head"><img src="marca/mart-guino-v2.png" alt="Mart" width="290" height="300"><div><span class="mart-tag">Precios Construmart</span><h1>Entre más compras, más ahorras</h1><p>Queremos ser el proveedor de todas tus obras. Por eso, en sacos de cemento, mortero, pegazulejo, cal y más, tu precio baja según cuánto llevas. Tu lista te avisa cuando calificas y te confirmamos el precio por WhatsApp.</p></div></div>
   <div class="esc-tabla"><div class="esc-fila esc-th"><span>En sacos llevas</span><span>Tu precio</span></div>
     <div class="esc-fila"><span>Menos de ½ tonelada<small>Hasta 19 sacos de 25 kg</small></span><b>Precio 1</b></div>
     <div class="esc-fila"><span>De ½ a 1 tonelada<small>De 20 a 39 sacos de 25 kg</small></span><b class="b2">Precio 2 · baja</b></div>
     <div class="esc-fila"><span>1 tonelada o más<small>40 sacos de 25 kg o más</small></span><b class="b3">Precio 3 · baja aún más</b></div></div>
   <div class="esc-notas">
     <p>🧮 <b>Se vale combinar.</b> Cuentan todos los sacos de tu lista: por ejemplo, 20 de cemento y 20 de mortero de 25 kg ya son 1 tonelada.</p>
-    <p>👷 <b>¿Compras seguido?</b> Pide tu cuenta de cliente por WhatsApp y tendrás tu precio especial desde el primer saco.</p>
+    <p>👷 <b>¿Compras seguido?</b> Pide tu cuenta de cliente por WhatsApp: tendrás tu precio especial desde el primer saco y verás al momento cómo baja.</p>
     <p>🏪 <b>¿Tienes ferretería o constructora?</b> Escríbenos y te damos un precio a tu medida.</p>
     <p class="aviso-precio">⚠️ ${AVISO_PRECIO}</p></div>
   <p style="margin:18px 0 0"><a href="#construccion" class="btn btn-primary" style="display:inline-flex">Ver sacos y materiales ›</a> <a href="#cotizacion" class="btn btn-outline" style="display:inline-flex">Ir a mi lista</a></p>`;
@@ -1835,33 +1835,33 @@ const tonPrecio=(id,v)=>{let r;pasosCli().forEach(x=>{const t=x.p[cliKey(id,v)];
 const cliPrecioQ=(id,v,kg)=>{let b=cliPrecio(id,v);pasosCli().forEach(x=>{if(kg>=x.kg){const t=x.p[cliKey(id,v)];if(t&&(!b||t<b))b=t}});return b};
 const kgTxt=n=>Math.round(n).toLocaleString("es-MX")+" kg";
 const tonTxt=kg=>kg>=1000?"1 tonelada":kg===500?"½ tonelada":kgTxt(kg);
-// Sin cuenta: Precio 1 para todos y el precio de la lista según sus kilos
-let PUB=null,PUBQ=null,_pubSig="",_pubT=0;
+// Sin cuenta: Precio 1 para todos. Precio 2 y 3 no se muestran: se avisa que califica y se confirma por WhatsApp
+let PUB=null;
 const pubPasos=()=>PUB&&PUB.pasos||[500,1000];
-const quoteSig=()=>quote.filter(i=>!i.custom).map(i=>i.id+"|"+i.variant+"|"+i.qty).join(";");
-const pubPrecioQ=it=>PUBQ&&PUBQ.sig===quoteSig()?PUBQ.precios[cliKey(it.id,it.variant)]:undefined;
-const precioQ=it=>it.custom?undefined:CLI?cliPrecioQ(it.id,it.variant,quoteKg()):pubPrecioQ(it);
-function pubLista(){if(CLI||!PUB)return;const sig=quoteSig();if(PUBQ&&PUBQ.sig===sig)return;if(sig===_pubSig)return;_pubSig=sig;clearTimeout(_pubT);
-  _pubT=setTimeout(async()=>{try{const r=await fetch("/api/precios-lista",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({items:quote.filter(i=>!i.custom).map(i=>({id:i.id,v:i.variant,q:i.qty}))})});const j=await r.json();if(j.ok&&sig===quoteSig()){PUBQ={sig,precios:j.precios||{}};if($("#qbody"))renderQuote()}}catch(e){}},350)}
+const pubNivel=kg=>pubPasos().filter(x=>kg>=x).length; // 0 = Precio 1, 1 = Precio 2, 2 = Precio 3
+const precioQ=it=>it.custom?undefined:CLI?cliPrecioQ(it.id,it.variant,quoteKg()):PUB?PUB.precios[cliKey(it.id,it.variant)]:undefined;
 async function pubServidor(){try{const r=await fetch("/api/precios-publicos",{cache:"no-store"});const j=await r.json();if(j.ok){PUB={precios:j.precios||{},pasos:j.pasos};cliPintar();if($("#qbody"))renderQuote()}}catch(e){}}
 function tonAviso(kg){const pasos=CLI?pasosCli().map(x=>x.kg):(PUB?pubPasos():[]);if(!pasos.length)return "";
+  if(!CLI){const n=pubNivel(kg),sg=pasos[n],mas=`<a href="#precios" class="ton-mas">Ver cómo funciona</a>`;
+    const ok=n?`<small class="ton-ok">✅ Llevas ${kgTxt(kg)} en sacos: <b>¡ya calificas para Precio ${n+1}!</b> Te lo confirmamos por WhatsApp al mandar tu cotización.</small>`:"";
+    const f=sg?sg-kg:0;const falta=sg?`<small class="ton-falta">🏗️ ${kg>0?`Te faltan <b>${kgTxt(f)}</b> (${Math.ceil(f/25)===1?"1 saco":"unos "+Math.ceil(f/25)+" sacos"} de 25 kg)`:`Junta <b>${tonTxt(sg)}</b> en sacos (por ejemplo ${Math.ceil(sg/25)} sacos de 25 kg)`} para calificar a <b>Precio ${n+2}</b>. ${mas}</small>`:"";
+    return ok+falta||""}
   const sig=pasos.find(x=>kg<x);const mas=`<a href="#precios" class="ton-mas">Ver cómo funciona</a>`;
   if(!sig)return `<small class="ton-ok">✅ Llevas ${kgTxt(kg)} en sacos: tus sacos <b>ya bajaron de precio</b>. ${mas}</small>`;
   const f=sig-kg;return `<small class="ton-falta">🏗️ ${kg>0?`Llevas ${kgTxt(kg)} en sacos. Te faltan <b>${kgTxt(f)}</b> (${Math.ceil(f/25)===1?"1 saco":"unos "+Math.ceil(f/25)+" sacos"} de 25 kg)`:`Junta <b>${tonTxt(sig)}</b> en sacos (por ejemplo ${Math.ceil(sig/25)} sacos de 25 kg)`} para que tus sacos <b>bajen ${kg>=pasos[0]||CLI?"aún más ":""}de precio</b>. ${mas}</small>`}
-function cliLinea(it){if(it.custom||(!CLI&&!PUBQ))return "";const pr=precioQ(it);return pr?` · ${pesos(pr)} por ${unitOf(byId(it.id),1)} = *${pesos(pr*it.qty)}*`:" · _precio por confirmar_"}
+function cliLinea(it){if(it.custom||(!CLI&&!PUB))return "";const pr=precioQ(it);return pr?` · ${pesos(pr)} por ${unitOf(byId(it.id),1)} = *${pesos(pr*it.qty)}*`:" · _precio por confirmar_"}
 function cliTotal(){let total=0,n=0,sin=0;quote.forEach(it=>{if(it.custom){sin++;return}const pr=precioQ(it);if(pr){total+=pr*it.qty;n++}else sin++});return {total,n,sin}}
 function cliQuote(){
   const tb=$("#qbody");if(!tb)return;
   let box=$("#qtotal");
   if(!CLI&&!PUB){if(box)box.remove();return}
-  if(!CLI)pubLista();
   [...tb.querySelectorAll("tr")].forEach((tr,ix)=>{const it=quote[ix];if(!it)return;const td=tr.children[1];if(!td)return;
     const pr=precioQ(it);
-    td.insertAdjacentHTML("beforeend",pr?`<small class="cli-p">${pesos(pr)} por ${unitOf(byId(it.id),1)} · <b>${pesos(pr*it.qty)}</b></small>`:`<small class="cli-p sin">${!CLI&&!it.custom&&!PUBQ?"Calculando precio…":"Precio por confirmar"}</small>`)});
+    td.insertAdjacentHTML("beforeend",pr?`<small class="cli-p">${pesos(pr)} por ${unitOf(byId(it.id),1)} · <b>${pesos(pr*it.qty)}</b></small>`:`<small class="cli-p sin">Precio por confirmar</small>`)});
   if(!box){const t=tb.closest(".tablebox");if(!t)return;t.insertAdjacentHTML("afterend",`<div class="qtotal" id="qtotal"></div>`);box=$("#qtotal")}
   const t=cliTotal();
   box.hidden=!quote.length;
-  box.innerHTML=`<div><span>${CLI?"Total con tus precios":"Total estimado"}</span><strong>${pesos(t.total)}</strong></div>${tonAviso(quoteKg())}${t.sin?`<small>${t.sin} producto${t.sin===1?"":"s"} sin precio: te lo confirmamos en tu pedido.</small>`:""}${CLI&&CLI.nota?`<small>${esc(CLI.nota)}</small>`:!CLI?"<small>Precios con IVA incluido.</small>":""}<small class="aviso-precio">⚠️ ${AVISO_PRECIO}</small>`;
+  box.innerHTML=`<div><span>${CLI?"Total con tus precios":"Total con Precio 1"}</span><strong>${pesos(t.total)}</strong></div>${tonAviso(quoteKg())}${t.sin?`<small>${t.sin} producto${t.sin===1?"":"s"} sin precio: te lo confirmamos en tu pedido.</small>`:""}${CLI&&CLI.nota?`<small>${esc(CLI.nota)}</small>`:!CLI?"<small>Precios con IVA incluido.</small>":""}<small class="aviso-precio">⚠️ ${AVISO_PRECIO}</small>`;
 }
 // Precio en cada tarjeta de producto
 function cliCard(card){
