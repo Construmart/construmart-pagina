@@ -12,6 +12,7 @@ const COOKIE = "cm_cliente";
 const NIVELES = ["publico", "medio", "mayoreo", "ferreteria"];
 // Precio por tonelada: un cliente de medio mayoreo que junta 1,000 kg en sacos de Construcción paga mayoreo en esos sacos
 const TON_KG = 1000;
+const PASOS = { anon: [[500, 1], [1000, 2]], publico: [[500, 1], [1000, 2]], medio: [[1000, 2]] };
 const kgDe = (p, v) => {
   if (!p || p.cat !== "construccion") return 0;
   for (const s of [v, p.spec]) { const m = /(\d+(?:[.,]\d+)?)\s*(kilos?|kg)\b/i.exec(String(s || "")); if (m) return parseFloat(m[1].replace(",", ".")); }
@@ -98,7 +99,7 @@ async function sesionDueno(request, env) {
 }
 
 const CATS_DEF = ["construccion", "metal", "mallas"];
-const publico = async (env, usuario, c) => ({ usuario, nombre: c.n, cats: Array.isArray(c.cats) ? c.cats : CATS_DEF, precios: await bandeja(env).preciosDe(c.nivel, c.p, c.esp, c.nc), ton: await bandeja(env).tonelada(c), nota: DATOS.nota || "" });
+const publico = async (env, usuario, c) => ({ usuario, nombre: c.n, cats: Array.isArray(c.cats) ? c.cats : CATS_DEF, precios: await bandeja(env).preciosDe(c.nivel, c.p, c.esp, c.nc), ton: await bandeja(env).pasosDe(c), nota: DATOS.nota || "" });
 
 // ===== Bandeja de cotizaciones (se guarda en Cloudflare) =====
 const txt = (v, max) => String(v ?? "").slice(0, max);
@@ -196,31 +197,46 @@ export class Bandeja extends DurableObject {
     return Object.assign(out, especiales || {});
   }
 
-  // Precios de mayoreo de los sacos de Construcción para un cliente de medio mayoreo (se aplican al juntar 1 tonelada)
-  async tonelada(c) {
-    if (!c || c.nivel !== "medio") return null;
+  // Escalones por kilos en sacos de Construcción (Precio 1, 2 y 3):
+  //  - Sin cuenta o nivel Público: desde ½ tonelada baja a Medio mayoreo; desde 1 tonelada, a Mayoreo
+  //  - Medio mayoreo: desde 1 tonelada baja a Mayoreo
+  //  - Mayoreo y Ferretería: su precio no cambia
+  async pasosDe(c) {
+    const nivel = c ? c.nivel || "" : "anon";
+    const def = PASOS[nivel];
+    if (!def) return null;
     const todas = await this.listasTodas();
     const pt = await this.productosTodos();
-    const out = {};
+    const pasos = def.map(([kg, i]) => ({ kg, p: {} }));
     for (const p of pt.productos || []) {
       if (p.cat !== "construccion" || !todas[p.id]) continue;
-      for (const [v, arr] of Object.entries(todas[p.id])) if (kgDe(p, v) > 0 && arr[2] > 0) out[p.id + "|" + v] = arr[2];
+      for (const [v, arr] of Object.entries(todas[p.id])) {
+        if (!(kgDe(p, v) > 0)) continue;
+        def.forEach(([, i], j) => { if (arr[i] > 0) pasos[j].p[p.id + "|" + v] = arr[i]; });
+      }
     }
-    return out;
+    return pasos;
   }
-  // Aplica la tonelada a una lista de renglones {id, v, q}: si suman 1,000 kg o más, los sacos bajan a mayoreo
+  // Aplica los escalones a una lista de renglones {id, v, q}: según los kilos en sacos, baja el precio de esos sacos
   async conTonelada(c, items, precios) {
-    const t = await this.tonelada(c);
-    if (!t) return { precios, kg: 0, ton: false };
+    const pasos = await this.pasosDe(c);
+    if (!pasos) return { precios, kg: 0, ton: false };
     const pt = await this.productosTodos();
     const byId = {};
     for (const p of pt.productos || []) byId[p.id] = p;
     let kg = 0;
     for (const it of items) if (!it.custom) kg += kgDe(byId[it.id], it.v) * (Number(it.q) || 0);
-    if (kg < TON_KG) return { precios, kg, ton: false };
     const out = { ...precios };
-    for (const [k, x] of Object.entries(t)) if (!out[k] || x < out[k]) out[k] = x;
-    return { precios: out, kg, ton: true };
+    let ton = false;
+    for (const s of pasos) if (kg >= s.kg) { ton = true; for (const [k, x] of Object.entries(s.p)) if (!out[k] || x < out[k]) out[k] = x; }
+    return { precios: out, kg, ton };
+  }
+  // Precio 1 (Público) de todo lo que tenga precio capturado: lo ve cualquier persona
+  async preciosPublicos() {
+    const todas = await this.listasTodas();
+    const out = {};
+    for (const [id, pm] of Object.entries(todas)) for (const [v, arr] of Object.entries(pm)) if (arr[0] > 0) out[id + "|" + v] = arr[0];
+    return out;
   }
 
   // ===== Categorías =====
@@ -344,6 +360,7 @@ async function recibirCotizacion(request, env) {
   if (!items.length) return json({ ok: false, error: "vacia" }, 400);
   const s = await sesionCliente(request, env);
   let precios = s ? await bandeja(env).preciosDe(s.c.nivel, s.c.p, s.c.esp, s.c.nc) : {};
+  if (!s) precios = await bandeja(env).preciosPublicos();
   let ton = false;
   if (s) { const r = await bandeja(env).conTonelada(s.c, items.map((it) => ({ id: txt(it.id, 40), v: txt(it.v, 80), q: Number(it.q) || 0, custom: !!it.custom })), precios); precios = r.precios; ton = r.ton; }
   const q = {
@@ -484,6 +501,8 @@ async function api(request, env, url) {
   }
   // --- Productos (los lee la página) ---
   if (ruta === "/api/productos" && metodo === "GET") return productosPublicos(request, env, url);
+  // Precio 1 para todos (Precio 2 y 3 solo los ven clientes con cuenta; a los demás se los confirman por WhatsApp)
+  if (ruta === "/api/precios-publicos" && metodo === "GET") return json({ ok: true, precios: await bandeja(env).preciosPublicos(), pasos: PASOS.anon.map((x) => x[0]) });
   const mf = ruta.match(/^\/api\/foto\/([a-z0-9]{8,40})$/);
   if (mf && metodo === "GET") {
     const f = await bandeja(env).foto(mf[1]);
@@ -725,7 +744,7 @@ async function api(request, env, url) {
         const cli = q.cliente ? await stub.cliente(q.cliente.usuario) : null;
         const nivel = cli && cli.nivel ? cli.nivel : "publico";
         let lp = await stub.preciosDe(nivel, cli ? cli.p : null, cli && cli.esp, cli && cli.nc);
-        if (cli) lp = (await stub.conTonelada(cli, q.items, lp)).precios;
+        lp = (await stub.conTonelada(cli, q.items, lp)).precios;
         const sug = q.items.map((it) => (it.custom ? null : lp[`${it.id}|${it.v}`] || null));
         return json({ ok: true, cotizacion: sinToken, sugeridos: sug, nivel });
       }
