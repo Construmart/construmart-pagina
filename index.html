@@ -872,6 +872,7 @@ footer .fsoc{display:grid;gap:10px;align-content:start;max-width:340px}
     <div><strong>Visítanos</strong><p>Sucursal Río Suchiate · C. Río Suchiate 616</p><p>Sucursal Armadillo · Palomas 636</p><p><a href="#recoge" style="color:inherit">Ver mapas y horarios</a></p><p><a href="#dudas" style="color:inherit">Pregúntale a Mart</a></p><p>Envío a domicilio</p><p>Emitimos factura electrónica (CFDI)</p></div>
     <div class="fphones" id="fphones"><strong>Contacto</strong></div>
     <div class="fsoc" id="fsoc"></div>
+    <div style="flex-basis:100%"><strong>Productos en Tepic</strong><p style="line-height:2"><a href="/categoria/herramientas-manuales" style="color:inherit">Herramientas manuales</a> · <a href="/categoria/ferreteria" style="color:inherit">Ferretería</a> · <a href="/categoria/material-electrico" style="color:inherit">Material eléctrico</a> · <a href="/categoria/plomeria" style="color:inherit">Plomería</a> · <a href="/categoria/pintura" style="color:inherit">Pintura</a> · <a href="/categoria/construccion" style="color:inherit">Construcción</a> · <a href="/categoria/metal" style="color:inherit">Metal</a> · <a href="/categoria/mallas" style="color:inherit">Mallas</a> · <a href="/categoria/impermeabilizantes" style="color:inherit">Impermeabilizantes y selladores</a> · <a href="/categoria/jardineria" style="color:inherit">Jardinería</a> · <a href="/categoria/seguridad-industrial" style="color:inherit">Seguridad industrial</a> · <a href="/categoria/limpieza" style="color:inherit">Limpieza</a></p></div>
   </div>
 </footer>
 <div class="toast" id="toast" role="status"></div>
@@ -2328,4 +2329,5 @@ $("#fphones").innerHTML+=SUCURSALES.map(b=>`<div class="fbranch"><span>${esc(b.n
 updateBadge();route();
 </script>
 
+<script src="/visitas.js" defer></script>
 </body></html>

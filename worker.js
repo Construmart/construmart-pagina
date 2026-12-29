@@ -7,6 +7,7 @@
 // Todo lo demás (la página, fotos) lo sirve Cloudflare directo desde la carpeta.
 import { DurableObject } from "cloudflare:workers";
 import DATOS from "./privado/clientes.json";
+import { paginaCategoria, mapaSitio, visibles, eventoValido, sumarEvento, diaTepic } from "./paginas.js";
 
 const COOKIE = "cm_cliente";
 const NIVELES = ["publico", "medio", "mayoreo", "ferreteria"];
@@ -239,6 +240,17 @@ export class Bandeja extends DurableObject {
     return out;
   }
 
+  // ===== Contador de visitas (un renglón por día) =====
+  async contarVisita(e) {
+    const k = "vis:" + diaTepic();
+    await this.ctx.storage.put(k, sumarEvento(await this.ctx.storage.get(k), e));
+    return true;
+  }
+  async visitas(dias) {
+    const m = await this.ctx.storage.list({ prefix: "vis:", reverse: true, limit: dias });
+    return [...m.entries()].map(([k, d]) => ({ dia: k.slice(4), ...d }));
+  }
+
   // ===== Categorías =====
   async categorias() {
     const c = (await this.ctx.storage.get("cats")) || null;
@@ -440,23 +452,54 @@ function limpiarProducto(b, previo, CATS_OK) {
   }
   return p;
 }
-async function productosPublicos(request, env, url) {
+async function productosListos(env, url) {
   const stub = bandeja(env);
   let r = await stub.productosTodos();
   if (r.vacio) {
     // Primera vez: se carga la lista que viene con la página
     const res = await env.ASSETS.fetch(new Request(url.origin + "/productos.json"));
-    if (!res.ok) return json({ ok: false, error: "sin_productos" }, 503);
+    if (!res.ok) return null;
     await stub.sembrar(await res.json());
     r = await stub.productosTodos();
   }
+  return r;
+}
+async function productosPublicos(request, env, url) {
+  const r = await productosListos(env, url);
+  if (!r) return json({ ok: false, error: "sin_productos" }, 503);
   const etag = `"p${r.v}"`;
   if (request.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers: { etag, "cache-control": "no-cache" } });
   return new Response(r.texto, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache", etag } });
 }
 
+// Páginas por categoría (/categoria/construccion) y mapa para Google
+async function paginas(request, env, url) {
+  const stub = bandeja(env);
+  const [r, cs] = await Promise.all([productosListos(env, url), stub.categorias()]);
+  if (!r) return new Response("Intenta de nuevo en un momento", { status: 503, headers: { "retry-after": "60" } });
+  const cats = cs || CATS_BASE, productos = r.productos || [];
+  if (url.pathname === "/sitemap.xml") return new Response(mapaSitio(cats, productos), { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
+  const m = url.pathname.match(/^\/categoria\/([a-z0-9-]+)(\/?)$/);
+  const cat = m && cats.find((c) => c.slug === m[1]);
+  if (!cat || !visibles(productos, cat.slug).length) return new Response('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex"><title>No encontrada</title><p>No encontramos esta página. <a href="/">Ir a Construmart</a></p></html>', { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
+  if (m[2]) return Response.redirect(url.origin + "/categoria/" + cat.slug, 301);
+  const [precios, contacto] = await Promise.all([stub.preciosPublicos(), stub.contacto()]);
+  return new Response(paginaCategoria({ cat, cats, productos, precios, contacto }), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+}
+
 async function api(request, env, url) {
   const ruta = url.pathname, metodo = request.method;
+
+  // --- Contador de visitas ---
+  if (ruta === "/api/visita" && metodo === "POST") {
+    if (request.headers.get("origin") !== url.origin) return new Response(null, { status: 204 });
+    let b = null;
+    try { b = await request.json(); } catch (e) {}
+    const e = eventoValido(b, await catsOk(env));
+    // Las visitas del dueño no cuentan
+    if (e && !(await sesionDueno(request, env))) await bandeja(env).contarVisita(e);
+    return new Response(null, { status: 204 });
+  }
 
   // --- Clientes de mayoreo ---
   if (ruta === "/api/sesion" && metodo === "GET") {
@@ -558,6 +601,7 @@ async function api(request, env, url) {
   if (ruta.startsWith("/api/dueno/")) {
     if (!(await sesionDueno(request, env))) return json({ ok: false, error: "sin_sesion" }, 401);
     if (ruta === "/api/dueno/sesion") return json({ ok: true });
+    if (ruta === "/api/dueno/visitas" && metodo === "GET") return json({ ok: true, hoy: diaTepic(), dias: await bandeja(env).visitas(30), nombres: Object.fromEntries(((await bandeja(env).categorias()) || CATS_BASE).map((c) => [c.slug, c.name])) });
     // --- Dueño: clientes de mayoreo ---
     if (ruta === "/api/dueno/clientes" && metodo === "GET") {
       const stub = bandeja(env);
@@ -788,6 +832,7 @@ export default {
       return Response.redirect("https://construmartmx.com" + url.pathname + url.search, 301);
     }
     if (url.pathname.startsWith("/api/")) return api(request, env, url);
+    if (url.pathname.startsWith("/categoria/") || url.pathname === "/sitemap.xml") return paginas(request, env, url);
     return env.ASSETS.fetch(request);
   },
 };
