@@ -656,6 +656,10 @@ details[open]>summary .dchev{transform:rotate(180deg)}
 .envio-strip b{font-family:var(--display);font-weight:900;font-size:19px}
 .envio-strip small{font-size:13px;opacity:.85}
 .envio-strip em{font-style:normal;background:var(--accent);color:#fff;border-radius:8px;padding:9px 14px;font-weight:800;font-size:13.5px;white-space:nowrap}
+.foto-lista{display:flex;align-items:center;gap:14px;margin:14px 0;padding:14px 18px;border-radius:10px;background:#17703a;color:#fff;text-decoration:none}
+.foto-lista svg{flex:none}.foto-lista span{display:grid;gap:2px;flex:1;min-width:0}.foto-lista b{font-family:var(--display);font-weight:900;font-size:19px;line-height:1.2}.foto-lista small{font-size:13px}
+.foto-lista em{font-style:normal;background:#fff;color:#17703a;border-radius:8px;padding:9px 14px;font-weight:800;font-size:13.5px;white-space:nowrap}
+@media (max-width:680px){.foto-lista{flex-wrap:wrap;padding:12px 14px;gap:10px}.foto-lista b{font-size:17px}.foto-lista span{flex:1 1 180px}.foto-lista em{width:100%;text-align:center}}
 .band-link.envio{color:#fff;font-weight:700}
 .band-link.envio svg{color:var(--accent)}
 .fent{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1399,6 +1403,7 @@ function viewHome(){
     <div class="dots">${SLIDES.map((_,i)=>`<button type="button" data-dot="${i}" class="${i===slideIx?"on":""}" aria-label="Ir a la imagen ${i+1}"></button>`).join("")}</div>
   </section>
   <a class="ahorra-strip" href="#precios"><img src="marca/mart-feliz-v2.png" alt="" width="84" height="84"><span><b>💰 Entre más compras, más ahorras</b><small>Queremos ser el proveedor de todos tus proyectos: en sacos de cemento, mortero, pegazulejo y más, tu precio baja desde ½ tonelada. Se vale combinar.</small></span><em>Ver cómo funciona ›</em></a>
+  ${fotoLista()}
   <a class="envio-strip" href="#cotizacion" data-envio="1"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span><b>Envío a domicilio</b><small>Te llevamos tu material a tu casa u obra. Pídelo al cotizar.</small></span><em>Cotizar con envío ›</em></a>
   ${nuevosStrip()}
   <section class="mcats" aria-label="Categorías">
@@ -1551,9 +1556,14 @@ function msg(){
   if(CLI){const t=cliTotal();if(t.n)L.push("",`*TOTAL CON MIS PRECIOS:* ${pesos(t.total)}${CLI.nota?" ("+CLI.nota.replace(/\.$/,"").toLowerCase()+")":""}`+(t.sin?` (${t.sin} producto${t.sin===1?"":"s"} por confirmar precio)`:""));L.push("","_"+AVISO_PRECIO.replace("tu pedido","el pedido")+"_","","Quedo en espera de confirmación de existencia. ¡Gracias!")}else L.push("","Quedo en espera de precio y existencia. ¡Gracias!");
   return L.join("\n");
 }
+// Botón "Mándanos foto de tu lista": abre WhatsApp con el mensaje listo; el cliente adjunta la foto ahí
+const fotoHref=()=>`https://wa.me/52${digits(waCotiz(form.branch))}?text=${encodeURIComponent("Hola, quiero cotizar. Les mando la foto de mi lista:")}`;
+const fotoLista=()=>`<a class="foto-lista" data-fotolista href="${fotoHref()}" target="_blank" rel="noopener"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span><b>Mándanos foto de tu lista</b><small>¿La traes en papel? Tómale foto, mándala por WhatsApp y te la cotizamos.</small></span><em>Abrir WhatsApp</em></a>`;
+document.addEventListener("click",e=>{const a=e.target.closest("[data-fotolista]");if(a)a.href=fotoHref()},true);
 function viewQuote(){
   $("#view").innerHTML=`<div class="crumbs"><a href="#inicio">Inicio</a><span>›</span><span>Cotiza tu proyecto</span></div>
   <div class="cat-banner cot-mart"><img src="marca/mart-lentes-v2.png" alt="" width="295" height="300"><div><h1>Cotiza tu proyecto <span class="gratis-tag">GRATIS</span></h1><p>Revisa tu lista, déjanos tus datos y envíala. Te respondemos con precio y existencia.</p><p class="sin-cuenta"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg>No necesitas cuenta ni iniciar sesión para cotizar</p></div></div>
+  ${fotoLista()}
   <div class="quote">
     <div class="qcol"><div class="panel quick"><h2>Agrega rápido</h2>
       <div class="qa-mart"><img src="marca/mart-feliz-v2.png" alt="" width="289" height="300"><label class="qlabel" for="qa-q"><span>Busca el producto por nombre</span>Escríbelo y agrégalo a tu lista</label></div>
