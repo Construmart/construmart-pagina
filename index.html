@@ -1979,7 +1979,7 @@ let DUENO=false;
 function duenoSet(on){
   DUENO=on;document.body.classList.toggle("modo-dueno",on);
   let bar=$("#duenoBar");
-  if(on&&!bar){document.body.insertAdjacentHTML("afterbegin",`<div class="dueno-bar" id="duenoBar"><div class="wrap"><b>🛠️ Modo dueño</b><a href="/bandeja/">Cotizaciones</a><a href="/bandeja/productos/">Productos</a><a href="/bandeja/categorias/">Categorías</a><a href="/bandeja/precios/">Precios</a><a href="/bandeja/banners/">Banners</a><a href="/bandeja/preguntas/">Preguntas</a><a href="/bandeja/telefonos/">Teléfonos</a><a href="/bandeja/notas/">Notas</a><a href="/bandeja/clientes/">Clientes</a><a href="/bandeja/productos/#nuevo" id="duenoNuevo">+ Agregar producto</a><button type="button" id="duenoSalir">Salir</button></div></div>`);bar=$("#duenoBar")}
+  if(on&&!bar){document.body.insertAdjacentHTML("afterbegin",`<div class="dueno-bar" id="duenoBar"><div class="wrap"><b>🛠️ Modo dueño</b><a href="/bandeja/">Cotizaciones</a><a href="/bandeja/visitas/">Visitas</a><a href="/bandeja/productos/">Productos</a><a href="/bandeja/categorias/">Categorías</a><a href="/bandeja/precios/">Precios</a><a href="/bandeja/banners/">Banners</a><a href="/bandeja/preguntas/">Preguntas</a><a href="/bandeja/telefonos/">Teléfonos</a><a href="/bandeja/notas/">Notas</a><a href="/bandeja/clientes/">Clientes</a><a href="/bandeja/productos/#nuevo" id="duenoNuevo">+ Agregar producto</a><button type="button" id="duenoSalir">Salir</button></div></div>`);bar=$("#duenoBar")}
   if(!on&&bar)bar.remove();
   duenoPintar();
 }
