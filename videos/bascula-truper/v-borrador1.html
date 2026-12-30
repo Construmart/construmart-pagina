@@ -1,0 +1,113 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:I;src:url(file:///usr/share/fonts/opentype/inter/Inter-ExtraBold.otf);font-weight:800}
+@font-face{font-family:I;src:url(file:///usr/share/fonts/opentype/inter/Inter-Black.otf);font-weight:900}
+*{margin:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#111}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Truper en tu vida diaria · Cap. 1: la báscula (homenaje de los overoles amarillos)
+const c=document.getElementById('c'),x=c.getContext('2d');
+const IM={};function load(k,src){const i=new Image();i.src=src;IM[k]=i}
+for(const n of ['mart-frente','mart-camina','mart-puerta','mart-lupa','mart-bascula','mart-sudor','mart-sinmascara','vigo-frente','vigo-camina','vigo-brazos','vigo-asoma','vigo-risa','vigo-senala','vigo-sorpresa'])load(n,'poses/'+n+'.png');
+load('bascula','prod/bascula.png');load('overol','prod/overol.png');load('portada','portada.png');load('mart-qr-pulgar','mart-qr-pulgar.png');
+for(const n of ['b1-antes','b1-agregado','o1-antes','o1-agregado'])load(n,'pantallas/'+n+'.png');
+// escenas: [nombre, duración]
+const SCN=[['intro',3.4],['precision',3.0],['pesa',4.2],['revela',3.4],['risa',1.9],['pide',6.0],['pregunta',3.2],['cierre',4.2]];
+const T={};{let a=0;for(const [k,d] of SCN){T[k]=+a.toFixed(2);a+=d}T.fin=+a.toFixed(2)}
+var CAPY=1730;
+var CAPS=[[T.intro+.3,T.intro+3.1,"Lo que vas a ver… es serio."],[T.precision+.2,T.precision+2.8,"Precisión. Cero errores."],
+ [T.revela+1.3,T.revela+3.2,"Es que… estoy a dieta."],[T.pide+.2,T.pide+5.6,"Si estás a dieta o cocinas con receta exacta… una báscula Truper."],
+ [T.pregunta+.2,T.pregunta+3.0,"¿Para qué la usarías tú? Coméntalo."]];
+</script>
+<script src="helpers.js"></script>
+<script src="extra.js"></script>
+<script>
+const GR='#1F8A4C',RD='#D93025';
+// ---------- ambiente de laboratorio oscuro ----------
+function cuarto(t,dim=1){const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#14130f');g.addColorStop(1,'#2a2414');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+ // repisas con frascos (siluetas)
+ x.fillStyle='rgba(0,0,0,.45)';for(const [y,o] of [[520,0],[820,40]]){x.fillRect(0,y,1080,14);for(let i=0;i<9;i++){const X=40+i*120+o;x.fillRect(X,y-70-(i%3)*20,46,70+(i%3)*20);x.fillRect(X+8,y-90-(i%3)*20,30,20)}}
+ // piso y mesa
+ x.fillStyle='#1b1810';x.fillRect(0,1500,1080,420);
+ // luz cónica de la lámpara
+ const sw=Math.sin(t*1.3)*.05;x.save();x.translate(540,120);x.rotate(sw);
+ const lg=x.createLinearGradient(0,0,0,1500);lg.addColorStop(0,`rgba(255,214,90,${.42*dim})`);lg.addColorStop(1,'rgba(255,214,90,0)');x.fillStyle=lg;x.beginPath();x.moveTo(-70,60);x.lineTo(70,60);x.lineTo(520,1500);x.lineTo(-520,1500);x.closePath();x.fill();
+ x.strokeStyle='#000';x.lineWidth=6;x.beginPath();x.moveTo(0,-200);x.lineTo(0,0);x.stroke();x.fillStyle='#2b2b2b';x.beginPath();x.moveTo(-110,70);x.lineTo(110,70);x.lineTo(60,0);x.lineTo(-60,0);x.closePath();x.fill();
+ x.fillStyle=`rgba(255,226,120,${dim})`;x.beginPath();x.ellipse(0,72,90,16,0,0,7);x.fill();x.restore();
+ // viñeta
+ const v=x.createRadialGradient(540,900,300,540,900,1300);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.75)');x.fillStyle=v;x.fillRect(0,0,1080,1920)}
+function serie(k){if(k<=0)return;x.save();x.globalAlpha=cl(k*3);x.translate(36,70);x.fillStyle='rgba(0,0,0,.6)';rr(0,0,430,84,20);x.fill();x.fillStyle=OR;rr(0,0,12,84,6);x.fill();
+ x.font='900 30px I';x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='left';x.fillText('TRUPER EN TU VIDA DIARIA',30,28);x.font='800 24px I';x.fillStyle=YE;x.fillText('CAPÍTULO 1 · LA BÁSCULA',30,60);x.restore()}
+function shake(a){x.translate((Math.random()-.5)*a,(Math.random()-.5)*a)}
+function flash(u,col='255,255,255'){if(u<.12){x.fillStyle=`rgba(${col},${.5*(1-u/.12)})`;x.fillRect(0,0,1080,1920)}}
+function zoomIn(u,d,f){const s=1+.04*cl(u/d)+(u<.15?.02*(1-u/.15):0);x.save();x.translate(540,960);x.scale(s,s);x.translate(-540,-960);f();x.restore()}
+function puerta(X,open){x.save();x.fillStyle='#3a3d42';x.fillRect(X-150,700,300,800);x.fillStyle='#55595f';x.fillRect(X-150,700,300*(1-open),800);x.strokeStyle='#22252a';x.lineWidth=8;x.strokeRect(X-150,700,300,800);x.restore()}
+// ---------- escenas ----------
+function sIntro(u,t){const d=SCN[0][1];zoomIn(u,d,()=>{cuarto(t,u<.25?(Math.random()>.5?1:.3):1);
+  if(u<1.5){pic('mart-puerta',800,1540,400,(u-.3)/.25)}
+  else{const k=ease(cl((u-1.5)/1.2));pic('vigo-camina',lerp(-200,700,k),1560,330,1);pic('mart-camina',lerp(-500,380,k),1560,340,1)}});
+ serie((u-.2)/.3);flash(u);caption(t)}
+function sPrecision(u,t){const d=SCN[1][1];zoomIn(u,d,()=>{cuarto(t);pic('mart-lupa',360,1560,500,u/.25);pic('vigo-brazos',820,1560,360,(u-.2)/.25)});
+ big('PRECISIÓN.',540,360,(u-.2)/.25,'#fff',120,'#000');if(u>1.3){x.save();if(u<1.5)shake(16);big('CERO ERRORES.',540,520,(u-1.3)/.2,RD,110,'#000');x.restore()}
+ serie(1);flash(u);caption(t)}
+// close-up de la báscula (imagen de portada), los números suben
+function lcd(n,X,Y,W,H){x.save();x.fillStyle='#0d2a5c';rr(X-W/2,Y-H/2,W,H,8);x.fill();x.shadowColor='#7cf';x.shadowBlur=12;x.font=`900 ${H*.78}px I`;x.fillStyle='#bfe9ff';x.textAlign='center';x.textBaseline='middle';x.fillText(n,X,Y+2);x.restore()}
+function sPesa(u,t){const d=SCN[2][1];const im=IM.portada;if(!im.complete)return;x.fillStyle='#000';x.fillRect(0,0,1080,1920);
+ const s=lerp(2.3,2.7,ease(u/d)),cx=602,cy=1027;x.save();if(u>3.3&&u<3.5)shake(10);x.translate(540,1150);x.scale(s,s);x.translate(-cx,-cy);x.drawImage(im,0,0);
+ const k=cl((u-.6)/2.6);let n=Math.round(150*ease(k));if(u>2.6&&u<3.2)n=148+Math.floor((u-2.6)/.3);if(u>=3.2)n=150;lcd(u<.5?'0 g':n+' g',602,1027,176,44);x.restore();
+ // sombra arriba para no revelar el plato
+ const g=x.createLinearGradient(0,0,0,960);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.9,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,1080,960);
+ if(u>3.2){x.fillStyle=`rgba(255,210,63,${.25*(1-cl((u-3.2)/.5))})`;x.fillRect(0,0,1080,1920);big('150 g',540,520,(u-3.2)/.2,YE,170,'#000')}
+ else hand('…',540,520,u);serie(1);flash(u);caption(t)}
+function hand(txt,X,Y,u){const n=1+Math.floor((u*2)%3);x.save();x.font='900 120px I';x.fillStyle='rgba(255,255,255,.7)';x.textAlign='center';x.fillText('.'.repeat(n),X,Y);x.restore()}
+function sRevela(u,t){const im=IM.portada;
+ if(u<1.2){x.fillStyle='#000';x.fillRect(0,0,1080,1920);const k=ease(u/.5),s=lerp(2.7,.82,k),cx=lerp(602,656,k),cy=lerp(1027,600,k);x.save();x.translate(540,lerp(1150,960,k));x.scale(s,s);x.translate(-cx,-cy);x.drawImage(im,0,0);lcd('150 g',602,1027,176,44);x.restore();
+  if(u>.5){chip('PECHUGA CON BRÓCOLI',1560,(u-.5)/.25,GR,'#fff',66)}flash(u)}
+ else{const v=u-1.2;cuarto(t);pic('mart-sinmascara',540,1600,560,v/.25);pic('vigo-sorpresa',880,1620,300,(v-.3)/.25,.05);
+  bub('Es que… estoy a dieta.',430,620,(v-.15)/.25,'#fff',DK,56,1);flash(v)}
+ serie(1);caption(t)}
+function sRisa(u,t){cuarto(t);x.save();shake(u<1.2?8:0);pic('vigo-risa',620,1620,560,u/.2);x.restore();pic('mart-sudor',220,1640,300,(u-.15)/.2,-.04);
+ for(let i=0;i<3;i++){x.save();x.translate(0,Math.sin(t*14+i)*8);big('JA',300+i*230,500+i*60,(u-.1-i*.15)/.2,YE,130,'#000');x.restore()}serie(1);flash(u);caption(t)}
+// ---------- pedido: el celular lanza los productos ----------
+const PHX=830,PHY=560,PHW=300;
+function miniPhone(scr,k,tap){if(k<=0)return;x.save();x.translate(PHX,PHY);const s=back(k);x.scale(s,s);x.rotate(.05);const W=PHW,H=W*2.1;
+ x.fillStyle='rgba(0,0,0,.25)';rr(-W/2+8,-H/2+12,W,H,36);x.fill();x.fillStyle='#16181b';rr(-W/2,-H/2,W,H,36);x.fill();
+ const im=IM[scr];if(im&&im.complete){x.save();rr(-W/2+10,-H/2+10,W-20,H-20,28);x.clip();x.drawImage(im,0,0,im.width,im.width*(H-20)/(W-20),-W/2+10,-H/2+10,W-20,H-20);
+  if(tap){const sc=(W-20)/390;const px=-W/2+10+tap[0]*sc,py=-H/2+10+tap[1]*sc;x.strokeStyle=YE;x.lineWidth=6;x.globalAlpha=1-tap[2];x.beginPath();x.arc(px,py,14+tap[2]*40,0,7);x.stroke()}x.restore()}x.restore()}
+function prodCard(n,X,Y,S,k,lab,rot=0){if(k<=0)return;const im=IM[n];x.save();x.translate(X,Y);const s=back(k);x.scale(s,s);x.rotate(rot);x.fillStyle='rgba(0,0,0,.18)';rr(-S/2+8,-S/2+12,S,S+54,26);x.fill();
+ x.fillStyle='#fff';rr(-S/2,-S/2,S,S+54,26);x.fill();if(im&&im.complete){const r=Math.min((S-30)/im.width,(S-30)/im.height);x.drawImage(im,-im.width*r/2,-im.height*r/2-4,im.width*r,im.height*r)}
+ x.font=`900 ${Math.round(S*.12)}px I`;x.fillStyle=DK;x.textAlign='center';x.textBaseline='middle';x.fillText(lab,0,S/2+24);x.restore()}
+function burst(X,Y,p){if(p<=0||p>=1)return;x.save();x.translate(X,Y);x.globalAlpha=1-p;x.strokeStyle=YE;x.lineWidth=10;x.lineCap='round';for(let i=0;i<10;i++){const a=i*Math.PI/5;x.beginPath();x.moveTo(Math.cos(a)*(40+p*70),Math.sin(a)*(40+p*70));x.lineTo(Math.cos(a)*(60+p*130),Math.sin(a)*(60+p*130));x.stroke()}
+ x.font='900 72px I';x.fillStyle=YE;x.textAlign='center';x.textBaseline='middle';x.lineWidth=12;x.strokeStyle=DK;x.strokeText('¡PUM!',0,-p*30);x.fillText('¡PUM!',0,-p*30);x.restore()}
+function cartHud(n,pulse){x.save();x.translate(150,240);const s=1+.25*pulse;x.scale(s,s);x.fillStyle=DK;rr(-110,-44,220,88,26);x.fill();x.font='900 34px I';x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText('MI LISTA',-14,2);
+ x.fillStyle=OR;x.beginPath();x.arc(92,-34,30,0,7);x.fill();x.fillStyle='#fff';x.font='900 34px I';x.fillText(String(n),92,-32);x.restore()}
+// [inicio, imagen, pantalla antes, pantalla agregado, toque, etiqueta]
+const FLY=[[.6,'bascula','b1-antes','b1-agregado',[287,792],'BÁSCULA TRUPER'],[3.4,'overol','o1-antes','o1-agregado',[102,798],'OVEROL TRUPER']];
+const FLYT=.55;
+function sPide(u,t){bg(t);
+ let scr=null,tap=null;for(const [s0,n,a,b,tp] of FLY){if(u>=s0-.4){scr=u<s0+.25?a:b;if(u>s0&&u<s0+.4)tap=[tp[0],tp[1],(u-s0)/.4]}}
+ miniPhone(scr,cl((u-.1)/.25),tap);
+ let cnt=0,pl=0;for(const [s0] of FLY){const a=s0+.3+FLYT;if(u>=a){cnt++;if(u<a+.3)pl=1-(u-a)/.3}}cartHud(cnt,pl);
+ // primero la báscula
+ const p1=(u-FLY[0][0]-.3)/FLYT;if(p1>0&&p1<1){const e=ease(p1);prodCard('bascula',lerp(PHX,380,e),lerp(PHY+80,1050,e)-Math.sin(p1*Math.PI)*240,lerp(200,360,e),1,'BÁSCULA TRUPER',Math.sin(p1*Math.PI)*.3)}
+ if(p1>=1&&u<FLY[1][0]+.2){prodCard('bascula',380,1050,360,1,'BÁSCULA TRUPER',-.03);chipX('DIGITAL · 5 KG · FUNCIÓN TARA',400,1380,(p1-1)*FLYT/.3,DK,'#fff',34,0)}
+ burst(380,1050,p1*FLYT/.35-FLYT/.35);
+ if(u>FLY[1][0]+.2&&u<FLY[1][0]+.5)prodCard('bascula',lerp(380,-300,(u-FLY[1][0]-.2)/.3),1050,360,1,'BÁSCULA TRUPER');
+ // luego el overol
+ if(u>FLY[1][0]-.3)chipX('¿Y EL OVEROL?',380,840,(u-FLY[1][0]+.3)/.25,YE,DK,52,-.03);
+ const p2=(u-FLY[1][0]-.3)/FLYT;if(p2>0&&p2<1){const e=ease(p2);prodCard('overol',lerp(PHX,380,e),lerp(PHY+80,1100,e)-Math.sin(p2*Math.PI)*240,lerp(200,340,e),1,'OVEROL TRUPER',Math.sin(p2*Math.PI)*.3)}
+ if(p2>=1){prodCard('overol',380,1100,340,1,'OVEROL TRUPER',.03);chipX('TAMBIÉN LO TENEMOS',380,1440,(p2-1)*FLYT/.3,GR,'#fff',44,0)}
+ burst(380,1100,p2*FLYT/.35-FLYT/.35);
+ pic('mart-sinmascara',900,1640,300,(u-.3)/.3);caption(t)}
+function sPregunta(u,t){x.fillStyle=OR;x.fillRect(0,0,1080,1920);x.save();x.translate(540,900);x.rotate(t*.25);x.fillStyle='rgba(255,255,255,.08)';for(let i=0;i<16;i++){x.rotate(Math.PI/8);x.beginPath();x.moveTo(0,0);x.lineTo(1400,-120);x.lineTo(1400,120);x.closePath();x.fill()}x.restore();
+ title([["TRUPER NO ES",'#fff'],["SOLO PARA",'#fff'],["ALBAÑILES",YE]],280,u/.4,DK,104);chip('¿PARA QUÉ LA USARÍAS TÚ?',720,(u-.7)/.3,DK,'#fff',50);
+ pic('mart-frente',330,1480,330,(u-.4)/.3);pic('vigo-senala',760,1480,400,(u-.55)/.3);
+ big('COMÉNTALO',540,1580,(u-1.2)/.3,'#fff',84,DK);caption(t)}
+function sCierre(u,t){x.fillStyle=OR;x.fillRect(0,0,1080,1920);title([["COTIZA HOY",'#fff']],300,u/.4,DK,120);pic('mart-qr-pulgar',540,1330,640,(u-.2)/.4);
+ if(u>.6){const kk=back((u-.6)/.4);x.save();x.translate(540,1450);x.scale(kk,kk);x.font='900 64px I';const w=x.measureText('construmartmx.com').width;x.fillStyle=DK;rr(-w/2-36,-56,w+72,108,30);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText('construmartmx.com',0,2);x.restore()}
+ socials(540,1580,(u-.9)/.4);
+ if(u>1.2){const kk=back((u-1.2)/.4);x.save();x.translate(540,1720);x.scale(kk,kk);x.fillStyle='#fff';rr(-470,-60,940,120,30);x.fill();x.fillStyle=DK;x.font='900 40px I';x.textAlign='center';x.textBaseline='middle';x.fillText('Río Suchiate 311-218-6196',30,-18);x.fillText('Armadillo 311-170-9152',30,26);icon('tel',-330,-18,38);icon('tel',-300,26,38);x.restore()}}
+window.R=t=>{x.setTransform(1,0,0,1,0,0);const S={intro:sIntro,precision:sPrecision,pesa:sPesa,revela:sRevela,risa:sRisa,pide:sPide,pregunta:sPregunta,cierre:sCierre};
+ let cur='intro';for(const [k] of SCN)if(t>=T[k])cur=k;S[cur](t-T[cur],t)};
+window.DUR=T.fin;window.T=T;
+R(0);
+</script></body></html>

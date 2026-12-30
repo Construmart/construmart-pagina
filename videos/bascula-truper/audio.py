@@ -1,6 +1,6 @@
 import numpy as np,subprocess,json,sys
 SR=48000
-T={"intro":0,"precision":3.4,"pesa":6.4,"revela":10.6,"risa":14,"pide":15.9,"pregunta":21.9,"cierre":25.1,"fin":29.3}
+T={"intro": 0, "precision": 3.4, "detalles": 6.4, "llamada": 9.8, "pesa": 13.2, "revela": 17.4, "risa": 20.8, "tuppers": 22.7, "pide": 26.3, "pregunta": 32.3, "cierre": 35.5, "fin": 39.7}
 N=int(SR*(T['fin']+.2));out=np.zeros(N,np.float32)
 def put(a,t,g=1.0):
     i=int(t*SR);n=min(len(a),N-i)
@@ -31,6 +31,16 @@ def stab(notes,d=1.0,vol=.3):
     return y/len(notes)/3*vol*np.exp(-t*3)*env(n,.005,.1)
 put(stab([38,41,45],1.2,.35),.05);put(zas,1.5,.35)
 put(stab([38,41,45],1.0,.35),T['precision']+.2);put(stab([37,40,44],1.0,.4),T['precision']+1.3);put(buz,T['precision']+1.3,.25)
+# montaje de detalles: golpe de bajo en cada corte + chasquido
+for i in range(4):
+    k=int(.35*SR);tt=np.arange(k)/SR;put(np.sin(2*np.pi*48*tt)*np.exp(-tt*9)*.8,T['detalles']+i*.85)
+put(rd('pop.mp3'),T['detalles']+.12,.6)
+for i in range(6):put(tone(1500,.06,.1,r=.02),T['detalles']+.95+i*.12)
+for i in range(3):put(pop,T['detalles']+2.55+.25+i*.18,.35)
+# llamada: tono de celular
+for i in range(2):
+    for j in range(2):put(tone(880,.18,.13)+0,T['llamada']+.05+i*.4+j*.2)
+put(pop,T['llamada']+.8,.4)
 # bips de la báscula al subir
 k=0;tb=T['pesa']+.7
 while tb<T['pesa']+3.2:put(tone(1900,.05,.12),tb);tb+=.18-.08*min(1,(tb-T['pesa'])/3)
@@ -48,6 +58,11 @@ for i,(f,d) in enumerate([(hz(46),.35),(hz(45),.6)]):
 put(zas,T['risa'],.4)
 for i in range(3):put(pop,T['risa']+.1+i*.15,.5)
 for i,m in enumerate([67,71,74,71,67,71,74,79]):put(tone(hz(m),.12,.12,r=.06,kind='sq'),T['risa']+.2+i*.2)
+# tuppers: ritmo intenso y un golpe por tupper
+a=T['tuppers'];put(zas,a,.4)
+for i in range(7):put(pop,a+.1+i*.18+.1,.45);k=int(.25*SR);tt=np.arange(k)/SR;put(np.sin(2*np.pi*55*tt)*np.exp(-tt*10)*.6,a+.1+i*.18)
+put(stab([45,48,52],1.4,.35),a+1.3);put(ding,a+1.35,.4)
+for i,m in enumerate([60,63,67,70,72,70,67,63]):put(tone(hz(m),.2,.08,r=.1,kind='sq'),a+1.8+i*.22)
 # pide: música ligera + clics y pum
 a=T['pide'];put(zas,a,.35)
 for i in range(24):m=[60,64,67,72][i%4];put(tone(hz(m),.12,.07,r=.08),a+.1+i*.24)
