@@ -20,21 +20,21 @@ const C=[
   fly:[['impermeable','i1',[103,860],'IMPERMEABLE'],['respirador','r1',[288,662],'RESPIRADOR']],
   q:'¿Quién es? Coméntalo.',a:'Si usas un impermeable amarillo… y este respirador…'},
  {arm:[['vigo-chern-frente',400,1600,450]],
-  fly:[['overol','ov',[103,826],'OVEROL',0,.74,'Si le agregas un overol desechable…'],['guantes','gu',[103,823],'GUANTES',0,.8,'después unos guantes…'],['respirador','re',[288,702],'RESPIRADOR',0,.9,'un respirador…'],['lentes','le',[288,780],'LENTES',0,1,'y lentes de seguridad…']]},
+  fly:[['overol','ov',[103,826],'OVEROL',0,.74,'Si agregas un overol desechable…'],['guantes','gu',[103,823],'GUANTES',0,.8,'más unos guantes…'],['respirador','re',[288,702],'RESPIRADOR',0,.9,'más un respirador…'],['lentes','le',[288,780],'LENTES',0,1,'y unos lentes…']]},
  {arm:[['mart-pintor',260,1600,400],['vigo-pintor',590,1640,380]],
-  fly:[['overol2','ov2',[288,826],'OVEROL',0,.7,'Si le agregas un overol desechable…'],['aerosol','ae',[288,782],'AEROSOL',0,.86,'después aerosoles Truper…'],['neon','ne',[103,831],'NEÓN',0,1,'y unos de color neón…']],
+  fly:[['overol2','ov2',[288,826],'OVEROL',0,.7,'Si agregas un overol desechable…'],['aerosol','ae',[288,782],'AEROSOL',0,.86,'más aerosoles Truper…'],['neon','ne',[103,831],'NEÓN',0,1,'y unos de color neón…']],
   nota:'PÍNTALO AL AIRE LIBRE Y DÉJALO SECAR'},
  {arm:[['mart-caza',400,1600,440]],
-  fly:[['botas','bo',[103,871],'BOTAS',0,.2,'Si le agregas unas botas…'],['fumigadora',null,null,'FUMIGADORA',1,.8,'después una mochila fumigadora…'],['lentes','le',[288,780],'LENTES',0,1,'y lentes…']],ghost:1},
+  fly:[['botas','bo',[103,871],'BOTAS',0,.2,'Si agregas unas botas…'],['fumigadora',null,null,'FUMIGADORA',1,.8,'más una mochila fumigadora…'],['lentes','le',[288,780],'LENTES',0,1,'y unos lentes…']],ghost:1},
  {arm:[['vigo-momia',420,1600,500]],
-  fly:[['masking',null,null,'CINTA MASKING',1,1,'Y si lo envuelves en cinta masking…',1.6]],susto:1}];
+  fly:[['masking',null,null,'CINTA MASKING',1,1,'Y si te envuelves en cinta masking…',1.6]],susto:1}];
 const STEP=1.1,LAND=.85;
 function stepStart(j){return .6+j*STEP}
 const SCN=[['intro',3.6]];C.forEach((d,i)=>{const n=d.fly.length;if(i===0){SCN.push(['q0',2.8]);SCN.push(['a0',+Math.max(3.0,0.4+0.9*(n-1)+0.55+1.4).toFixed(2)])}else{const w=d.fly[n-1][7]||.35;SCN.push(['t'+i,+(stepStart(n-1)+LAND+w+1.9).toFixed(2)])}});SCN.push(['pregunta',4.6],['cierre',4.2]);
 const T={};{let a=0;for(const [k,d] of SCN){T[k]=+a.toFixed(2);a+=d}T.fin=+a.toFixed(2)}
 const DURS={};for(const [k,d] of SCN)DURS[k]=d;
 var CAPY=1760;
-var CAPS=[[T.intro+0.3,T.intro+3.2,"Cinco disfraces hechos con cosas de ferretería. ¿Cuántos adivinas?"]];
+var CAPS=[[T.intro+0.3,T.intro+3.2,"Disfraces de Halloween con cosas de Truper. ¿Adivinas el primero?"]];
 {const d=C[0];CAPS.push([T.q0+0.2,T.q0+1.4,d.q]);CAPS.push([T.a0+0.3,T.a0+DURS.a0-1.4,d.a]);CAPS.push([T.a0+DURS.a0-1.3,T.a0+DURS.a0-0.2,'¡Ya sabes quién eres!'])}
 C.forEach((d,i)=>{if(!i)return;const A=T['t'+i];d.fly.forEach((f,j)=>{const s0=A+stepStart(j);CAPS.push([s0-.2,s0+STEP-.25,f[6]])});CAPS.push([A+DURS['t'+i]-1.6,A+DURS['t'+i]-.2,'¿Ya sabes quién es? Coméntalo.'])});
 CAPS.push([T.pregunta+0.2,T.pregunta+4.3,"¿Cuántos adivinaste? ¿Y cuál te pondrías tú? Coméntalo."]);
@@ -69,13 +69,13 @@ function fantasma(X,Y,S,t){x.save();x.translate(X,Y+Math.sin(t*3)*20);x.scale(S,
 // silueta negra de una pose
 const SIL={};function silueta(n){if(SIL[n])return SIL[n];const i=IM[n];if(!i.complete)return null;const cv=document.createElement('canvas');cv.width=i.width;cv.height=i.height;const g=cv.getContext('2d');g.drawImage(i,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#07040d';g.fillRect(0,0,cv.width,cv.height);SIL[n]=cv;return cv}
 function silPic(n,X,Y,W,k){const s=silueta(n);if(!s||k<=0)return;const H=W*s.height/s.width;x.save();x.translate(X,Y);const kk=back(k);x.scale(kk,kk);x.shadowColor='#b07bff';x.shadowBlur=40;x.drawImage(s,-W/2,-H,W,H);x.restore()}
-function contador(i,k){if(k<=0)return;x.save();x.globalAlpha=cl(k*3);x.translate(36,70);x.fillStyle='rgba(0,0,0,.55)';rr(0,0,400,84,20);x.fill();x.fillStyle=OR;rr(0,0,12,84,6);x.fill();
- x.font='900 30px I';x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='left';x.fillText('¿ADIVINAS EL DISFRAZ?',30,28);x.font='800 24px I';x.fillStyle=YE;x.fillText(`DISFRAZ ${i+1} DE ${C.length}`,30,60);x.restore()}
+function contador(i,k){if(k<=0)return;x.save();x.globalAlpha=cl(k*3);x.translate(36,70);x.fillStyle='rgba(0,0,0,.55)';rr(0,0,440,84,20);x.fill();x.fillStyle=OR;rr(0,0,12,84,6);x.fill();
+ x.font='900 30px I';x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='left';x.fillText('DISFRACES DE HALLOWEEN',30,28);x.font='800 24px I';x.fillStyle=YE;x.fillText(`DISFRAZ ${i+1} DE ${C.length}`,30,60);x.restore()}
 // ---------- escenas ----------
 function sIntro(u,t){zoomIn(u,3.6,()=>{noche(t);silPic('mart-caza',300,1500,380,(u-.3)/.3);silPic('vigo-momia',560,1500,420,(u-.45)/.3);silPic('vigo-chern-frente',820,1500,330,(u-.6)/.3);
   if(u>.9){x.save();x.translate(0,Math.sin(t*4)*6);big('?',300,700,(u-.9)/.2,'#fff',150,MO);big('?',560,640,(u-1.05)/.2,'#fff',170,MO);big('?',820,720,(u-1.2)/.2,'#fff',140,MO);x.restore()}});
- title([["¿ADIVINAS",'#fff'],["EL DISFRAZ?",YE]],250,u/.4,'#120a26',118);chipX('HALLOWEEN CON TRUPER',540,500,(u-.5)/.3,OR,'#fff',48,-.03);
- if(u>1.6)chipX('5 DISFRACES · COSAS DE FERRETERÍA',540,1640,(u-1.6)/.3,'#fff',DK,40,0);flash(u);caption(t)}
+ title([["DISFRACES DE",'#fff'],["HALLOWEEN",YE]],250,u/.4,'#120a26',118);chipX('CON COSAS DE TRUPER',540,500,(u-.5)/.3,OR,'#fff',52,-.03);
+ if(u>1.6)chipX('¿ADIVINAS EL PRIMERO?',540,1640,(u-1.6)/.3,'#fff',DK,44,0);flash(u);caption(t)}
 function sQ(i,u,t){const d=C[i];const rev=u>2.25;zoomIn(u,2.8,()=>{noche(t);
   if(d.ghost)fantasma(840,640,1.1,t);
   d.sil.forEach(([n,X,Y,W],j)=>{if(rev)pic(n,X,Y,W,1);else silPic(n,X,Y,W,(u-.05-j*.1)/.25)});
@@ -140,6 +140,7 @@ function sT(i,u,t){const d=C[i],dur=DURS['t'+i],n=d.fly.length;
   const tx=d.arm.length>1?(d.arm[0][1]+d.arm[1][1])/2:AX,ty=AY-AH*Math.max(.15,hasta-.15);
   if(p>0&&p<1){const e=ease(p);x.save();x.globalAlpha=p>.8?(1-p)/.2:1;prodCard(im,lerp(PHX,tx,e),lerp(PHY+80,ty,e)-Math.sin(p*Math.PI)*200,lerp(170,90,e),1,lab,Math.sin(p*Math.PI)*.3,falta);x.restore()}
   // lista de lo que ya se agregó
+  if(p>=1&&p<1.9){const v=(p-1)/.9;x.save();x.globalAlpha=1-v;big('+',tx+210,ty-v*60,cl(v*5),YE,170,DK);x.restore()}
   if(p>=1){x.save();const k=cl((p-1)*3);chipX('+ '+lab,880,880+j*96,k,falta?RD:'#fff',falta?'#fff':DK,38,0);x.restore()}});
  if(u>fin+.3){x.save();if(u<fin+.45)shake(12);chipX('¿YA SABES QUIÉN ES?',540,360,(u-fin-.3)/.25,YE,DK,64,-.03);x.restore()}
  if(d.nota&&u>fin)chipX(d.nota,540,1660,(u-fin)/.3,GR,'#fff',34,0);
