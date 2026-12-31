@@ -1,0 +1,127 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:I;src:url(file:///usr/share/fonts/opentype/inter/Inter-ExtraBold.otf);font-weight:800}
+@font-face{font-family:I;src:url(file:///usr/share/fonts/opentype/inter/Inter-Black.otf);font-weight:900}
+*{margin:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#111}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// ¿Adivinas el disfraz? · Halloween con Truper
+const c=document.getElementById('c'),x=c.getContext('2d');
+const IM={};function load(k,src){const i=new Image();i.src=src;IM[k]=i}
+for(const n of ['mart-frente','vigo-frente','vigo-brazos','mart-camina','vigo-camina','vigo-chern-frente','vigo-chern-camina','vigo-chern-sin','mart-pintor','vigo-pintor','mart-caza','vigo-caza','mart-caza-pulgar','vigo-momia','vigo-momia-saluda','mart-susto','vigo-senala','vigo-risa'])load(n,'poses/'+n+'.png');
+for(const n of ['overol','overol2','lentes','guantes','aerosol','neon','botas'])load(n,'prod/'+n+'.jpg');
+for(const n of ['impermeable','respirador','fumigadora'])load(n,'prod/'+n+'.png');
+for(const n of ['i1','r1','ov','re','le','gu','ov2','ae','ne','bo']){load(n+'-antes','pantallas/'+n+'-antes.png');load(n+'-agregado','pantallas/'+n+'-agregado.png')}
+load('mart-qr-pulgar','mart-qr-pulgar.png');
+
+// ---------- los disfraces ----------
+// sil: poses en silueta [img,X,Ybase,W] · arm: poses al armar · fly: [img, pantalla, toque, etiqueta, falta?]
+const C=[
+ {sil:[['mart-frente',350,1480,430],['vigo-frente',740,1480,350]],arm:[['mart-frente',225,1640,400],['vigo-brazos',470,1660,300]],
+  fly:[['impermeable','i1',[103,860],'IMPERMEABLE'],['respirador','r1',[288,662],'RESPIRADOR']],
+  q:'¿Quién es? Coméntalo.',a:'Si usas un impermeable amarillo… y este respirador…'},
+ {sil:[['vigo-chern-frente',540,1480,460]],arm:[['vigo-chern-sin',300,1660,470]],
+  fly:[['overol','ov',[103,826],'OVEROL'],['respirador','re',[288,702],'RESPIRADOR'],['lentes','le',[288,780],'LENTES'],['guantes','gu',[103,823],'GUANTES']],
+  q:'¿Y este? ¿Quién es?',a:'Si usas un overol desechable… respirador… lentes… y guantes…'},
+ {sil:[['mart-pintor',360,1480,430],['vigo-pintor',730,1480,430]],arm:[['mart-pintor',200,1640,340],['vigo-pintor',450,1680,330]],
+  fly:[['overol2','ov2',[288,826],'OVEROL'],['aerosol','ae',[288,782],'AEROSOL'],['neon','ne',[103,831],'NEÓN']],
+  q:'Este está fácil…',a:'Si usas un overol desechable… y aerosoles Truper de colores…',nota:'PÍNTALO AL AIRE LIBRE Y DÉJALO SECAR'},
+ {sil:[['mart-caza',340,1480,420],['vigo-caza',740,1480,520]],arm:[['mart-caza-pulgar',290,1660,450]],
+  fly:[['fumigadora',null,null,'FUMIGADORA',1],['lentes','le',[288,780],'LENTES'],['botas','bo',[103,871],'BOTAS']],
+  q:'¿A quién vas a llamar?',a:'Si usas una mochila fumigadora… lentes… y botas…',ghost:1},
+ {sil:[['vigo-momia',540,1480,520]],arm:[['vigo-momia-saluda',330,1660,500]],
+  fly:[['masking',null,null,'CINTA MASKING',1]],
+  q:'El último… ¿quién es?',a:'Y si te envuelves en cinta masking…',susto:1}];
+const SCN=[['intro',3.6]];C.forEach((d,i)=>{const n=d.fly.length;SCN.push(['q'+i,2.8]);SCN.push(['a'+i,+Math.max(3.0,0.4+0.9*(n-1)+0.55+1.4).toFixed(2)])});SCN.push(['pregunta',4.6],['cierre',4.2]);
+const T={};{let a=0;for(const [k,d] of SCN){T[k]=+a.toFixed(2);a+=d}T.fin=+a.toFixed(2)}
+var CAPY=1760;
+var CAPS=[[T.intro+0.3,T.intro+3.2,"Cinco disfraces hechos con cosas de ferretería. ¿Cuántos adivinas?"]];
+C.forEach((d,i)=>{CAPS.push([T['q'+i]+0.2,T['q'+i]+1.4,d.q]);const A=T['a'+i],dur=SCN.find(s=>s[0]==='a'+i)[1];CAPS.push([A+0.3,A+dur-1.4,d.a]);CAPS.push([A+dur-1.3,A+dur-0.2,'¡Ya sabes quién eres!'])});
+CAPS.push([T.pregunta+0.2,T.pregunta+4.3,"¿Cuántos adivinaste? ¿Y cuál te pondrías tú? Coméntalo."]);
+</script>
+<script src="helpers.js"></script>
+<script src="extra.js"></script>
+<script>
+const GR='#1F8A4C',RD='#D93025',MO='#7B3FE4';
+function shake(a){x.translate((Math.random()-.5)*a,(Math.random()-.5)*a)}
+function flash(u,col='255,255,255'){if(u<.12){x.fillStyle=`rgba(${col},${.5*(1-u/.12)})`;x.fillRect(0,0,1080,1920)}}
+function zoomIn(u,d,f){const s=1+.04*cl(u/d)+(u<.15?.02*(1-u/.15):0);x.save();x.translate(540,960);x.scale(s,s);x.translate(-540,-960);f();x.restore()}
+// ---------- noche de Halloween ----------
+function noche(t){const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#120a26');g.addColorStop(1,'#3b1b5e');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+ for(let i=0;i<40;i++){const sx=(i*263)%1080,sy=(i*151)%900,a=.4+.4*Math.sin(t*3+i);x.fillStyle=`rgba(255,255,255,${a})`;x.fillRect(sx,sy,4,4)}
+ x.fillStyle='#ffe9a8';x.shadowColor='#ffe9a8';x.shadowBlur=60;x.beginPath();x.arc(950,250,100,0,7);x.fill();x.shadowBlur=0;x.fillStyle='#120a26';x.beginPath();x.arc(995,225,92,0,7);x.fill();
+ for(let i=0;i<3;i++){const bx=(t*120+i*400)%1300-100,by=380+i*140+Math.sin(t*3+i)*30;murcielago(bx,by,.9+i*.2,t*12+i)}
+ x.fillStyle='#1a0f2e';x.beginPath();x.moveTo(0,1560);x.quadraticCurveTo(300,1480,560,1540);x.quadraticCurveTo(820,1600,1080,1500);x.lineTo(1080,1920);x.lineTo(0,1920);x.fill();
+ calabaza(130,1580,.9,t);calabaza(960,1560,.7,t+1)}
+function murcielago(X,Y,S,f){x.save();x.translate(X,Y);x.scale(S,S);const w=Math.sin(f)*18;x.fillStyle='#0a0614';x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(-30,-20-w,-60,-6-w);x.quadraticCurveTo(-44,4,-30,6);x.quadraticCurveTo(-16,4,0,14);x.quadraticCurveTo(16,4,30,6);x.quadraticCurveTo(44,4,60,-6-w);x.quadraticCurveTo(30,-20-w,0,0);x.fill();x.beginPath();x.arc(0,4,9,0,7);x.fill();x.restore()}
+function calabaza(X,Y,S,t){x.save();x.translate(X,Y);x.scale(S,S);x.strokeStyle='#1d1f24';x.lineWidth=7;x.fillStyle='#3f7d2a';x.fillRect(-8,-96,16,30);
+ x.fillStyle=OR;for(const [dx,w] of [[-44,52],[44,52],[0,60]]){x.beginPath();x.ellipse(dx,0,w,72,0,0,7);x.fill();x.stroke()}
+ const fl=.7+.3*Math.sin(t*9);x.fillStyle=`rgba(255,220,90,${fl})`;x.beginPath();x.moveTo(-34,-20);x.lineTo(-14,-20);x.lineTo(-24,-40);x.fill();x.beginPath();x.moveTo(34,-20);x.lineTo(14,-20);x.lineTo(24,-40);x.fill();
+ x.beginPath();x.moveTo(-40,12);x.lineTo(40,12);x.lineTo(28,34);x.lineTo(14,24);x.lineTo(0,36);x.lineTo(-14,24);x.lineTo(-28,34);x.closePath();x.fill();x.restore()}
+function fantasma(X,Y,S,t){x.save();x.translate(X,Y+Math.sin(t*3)*20);x.scale(S,S);x.globalAlpha=.92;x.fillStyle='#f4f7ff';x.strokeStyle='#1d1f24';x.lineWidth=7;
+ x.beginPath();x.moveTo(-70,60);x.lineTo(-70,-20);x.bezierCurveTo(-70,-110,70,-110,70,-20);x.lineTo(70,60);for(let i=0;i<4;i++){const a=70-i*35;x.quadraticCurveTo(a-9,80+Math.sin(t*6+i)*8,a-17.5,60);x.quadraticCurveTo(a-26,40,a-35,60)}x.closePath();x.fill();x.stroke();
+ x.fillStyle='#1d1f24';x.beginPath();x.ellipse(-24,-24,11,16,0,0,7);x.ellipse(24,-24,11,16,0,0,7);x.fill();x.beginPath();x.ellipse(0,16,14,18,0,0,7);x.fill();x.restore()}
+// silueta negra de una pose
+const SIL={};function silueta(n){if(SIL[n])return SIL[n];const i=IM[n];if(!i.complete)return null;const cv=document.createElement('canvas');cv.width=i.width;cv.height=i.height;const g=cv.getContext('2d');g.drawImage(i,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#07040d';g.fillRect(0,0,cv.width,cv.height);SIL[n]=cv;return cv}
+function silPic(n,X,Y,W,k){const s=silueta(n);if(!s||k<=0)return;const H=W*s.height/s.width;x.save();x.translate(X,Y);const kk=back(k);x.scale(kk,kk);x.shadowColor='#b07bff';x.shadowBlur=40;x.drawImage(s,-W/2,-H,W,H);x.restore()}
+function contador(i,k){if(k<=0)return;x.save();x.globalAlpha=cl(k*3);x.translate(36,70);x.fillStyle='rgba(0,0,0,.55)';rr(0,0,400,84,20);x.fill();x.fillStyle=OR;rr(0,0,12,84,6);x.fill();
+ x.font='900 30px I';x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='left';x.fillText('¿ADIVINAS EL DISFRAZ?',30,28);x.font='800 24px I';x.fillStyle=YE;x.fillText(`DISFRAZ ${i+1} DE ${C.length}`,30,60);x.restore()}
+// ---------- escenas ----------
+function sIntro(u,t){zoomIn(u,3.6,()=>{noche(t);silPic('mart-caza',300,1500,380,(u-.3)/.3);silPic('vigo-momia',560,1500,420,(u-.45)/.3);silPic('vigo-chern-frente',820,1500,330,(u-.6)/.3);
+  if(u>.9){x.save();x.translate(0,Math.sin(t*4)*6);big('?',300,700,(u-.9)/.2,'#fff',150,MO);big('?',560,640,(u-1.05)/.2,'#fff',170,MO);big('?',820,720,(u-1.2)/.2,'#fff',140,MO);x.restore()}});
+ title([["¿ADIVINAS",'#fff'],["EL DISFRAZ?",YE]],250,u/.4,'#120a26',118);chipX('HALLOWEEN CON TRUPER',540,500,(u-.5)/.3,OR,'#fff',48,-.03);
+ if(u>1.6)chipX('5 DISFRACES · COSAS DE FERRETERÍA',540,1640,(u-1.6)/.3,'#fff',DK,40,0);flash(u);caption(t)}
+function sQ(i,u,t){const d=C[i];const rev=u>2.25;zoomIn(u,2.8,()=>{noche(t);
+  if(d.ghost)fantasma(840,640,1.1,t);
+  d.sil.forEach(([n,X,Y,W],j)=>{if(rev)pic(n,X,Y,W,1);else silPic(n,X,Y,W,(u-.05-j*.1)/.25)});
+  if(rev&&d.susto)pic('mart-susto',870,1520,330,(u-2.3)/.15,.06)});
+ contador(i,1);
+ if(!rev){chipX('¿QUIÉN ES?',540,330,(u-.1)/.25,YE,DK,72,-.03);
+  const n=3-Math.floor((u-.3)/.65);if(u>.3&&n>=1){const v=((u-.3)%.65)/.65;x.save();x.globalAlpha=1-v*.6;big(String(n),540,560,1-v*.6+.2,'#fff',220,MO);x.restore()}
+  chipX('COMÉNTALO',540,1640,(u-.6)/.3,OR,'#fff',50,0)}
+ else{flash(u-2.25);big('¡AHÍ ESTÁ!',540,360,(u-2.25)/.2,YE,110,'#120a26')}
+ caption(t)}
+// ---------- el celular arma el disfraz ----------
+const PHX=830,PHY=500,PHW=260;
+function miniPhone(scr,k,tap){if(k<=0)return;x.save();x.translate(PHX,PHY);const s=back(k);x.scale(s,s);x.rotate(.05);const W=PHW,H=W*2.1;
+ x.fillStyle='rgba(0,0,0,.25)';rr(-W/2+8,-H/2+12,W,H,36);x.fill();x.fillStyle='#16181b';rr(-W/2,-H/2,W,H,36);x.fill();
+ const im=IM[scr];if(im&&im.complete){x.save();rr(-W/2+10,-H/2+10,W-20,H-20,28);x.clip();x.drawImage(im,0,0,im.width,im.width*(H-20)/(W-20),-W/2+10,-H/2+10,W-20,H-20);
+  if(tap){const sc=(W-20)/390;const px=-W/2+10+tap[0]*sc,py=-H/2+10+tap[1]*sc;x.strokeStyle=YE;x.lineWidth=6;x.globalAlpha=1-tap[2];x.beginPath();x.arc(px,py,14+tap[2]*40,0,7);x.stroke()}x.restore()}x.restore()}
+function masking(S){x.save();x.lineWidth=S*.03;x.strokeStyle='#1d1f24';x.fillStyle='#efe0b4';x.beginPath();x.arc(0,-S*.04,S*.34,0,7);x.fill();x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(0,-S*.04,S*.16,0,7);x.fill();x.stroke();
+ x.fillStyle='#efe0b4';x.beginPath();x.moveTo(S*.3,S*.1);x.lineTo(S*.44,S*.36);x.lineTo(S*.3,S*.38);x.lineTo(S*.2,S*.2);x.closePath();x.fill();x.stroke();x.restore()}
+function prodCard(n,X,Y,S,k,lab,rot=0,falta=0){if(k<=0)return;const im=IM[n];x.save();x.translate(X,Y);const s=back(k);x.scale(s,s);x.rotate(rot);x.fillStyle='rgba(0,0,0,.18)';rr(-S/2+8,-S/2+12,S,S+54,26);x.fill();
+ x.fillStyle='#fff';rr(-S/2,-S/2,S,S+54,26);x.fill();if(n==='masking')masking(S);else if(im&&im.complete){const r=Math.min((S-26)/im.width,(S-26)/im.height);x.drawImage(im,-im.width*r/2,-im.height*r/2-4,im.width*r,im.height*r)}
+ x.font=`900 ${Math.round(S*.12)}px I`;x.fillStyle=DK;x.textAlign='center';x.textBaseline='middle';x.fillText(lab,0,S/2+24);
+ if(falta){x.rotate(-.12);x.fillStyle=RD;rr(-S*.45,-S*.62,S*.9,S*.2,10);x.fill();x.fillStyle='#fff';x.font=`900 ${Math.round(S*.075)}px I`;x.fillText('FALTA SUBIR A LA PÁGINA',0,-S*.52)}x.restore()}
+function burst(X,Y,p){if(p<=0||p>=1)return;x.save();x.translate(X,Y);x.globalAlpha=1-p;x.strokeStyle=YE;x.lineWidth=10;x.lineCap='round';for(let i=0;i<10;i++){const a=i*Math.PI/5;x.beginPath();x.moveTo(Math.cos(a)*(40+p*70),Math.sin(a)*(40+p*70));x.lineTo(Math.cos(a)*(60+p*130),Math.sin(a)*(60+p*130));x.stroke()}
+ x.font='900 64px I';x.fillStyle=YE;x.textAlign='center';x.textBaseline='middle';x.lineWidth=12;x.strokeStyle=DK;x.strokeText('¡PUM!',0,-p*30);x.fillText('¡PUM!',0,-p*30);x.restore()}
+function cartHud(n,pulse){x.save();x.translate(150,240);const s=1+.25*pulse;x.scale(s,s);x.fillStyle=DK;rr(-110,-44,220,88,26);x.fill();x.font='900 34px I';x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText('MI LISTA',-14,2);
+ x.fillStyle=OR;x.beginPath();x.arc(92,-34,30,0,7);x.fill();x.fillStyle='#fff';x.font='900 34px I';x.fillText(String(n),92,-32);x.restore()}
+const SLOT={1:[[820,1130]],2:[[820,1000],[820,1300]],3:[[720,1000],[940,1000],[830,1300]],4:[[720,1000],[940,1000],[720,1300],[940,1300]]};
+const FLYT=.55;
+function sA(i,u,t){const d=C[i],dur=SCN.find(s=>s[0]==='a'+i)[1],n=d.fly.length,sl=SLOT[n],S=n===1?300:n===2?250:200;
+ bg(t);x.save();const zs=1+.03*cl(u/dur);x.translate(540,960);x.scale(zs,zs);x.translate(-540,-960);
+ if(d.ghost)fantasma(170,700,.8,t);
+ d.arm.forEach(([nm,X,Y,W],j)=>pic(nm,X,Y,W,(u-j*.1)/.3));x.restore();
+ const st=d.fly.map((f,j)=>.4+j*.9);
+ let scr=null,tap=null;d.fly.forEach(([im,sc,tp],j)=>{const s0=st[j];if(u>=s0-.4&&sc){scr=u<s0+.25?sc+'-antes':sc+'-agregado';if(u>s0&&u<s0+.4)tap=[tp[0],tp[1],(u-s0)/.4]}});
+ if(!scr)scr=i===0?'i1-antes':'ov-antes';
+ miniPhone(scr,cl((u-.05)/.25),tap);
+ let cnt=0,pl=0;st.forEach(s0=>{const a=s0+.3+FLYT;if(u>=a){cnt++;if(u<a+.3)pl=1-(u-a)/.3}});cartHud(cnt,pl);
+ d.fly.forEach(([im,sc,tp,lab,falta],j)=>{const p=(u-st[j]-.3)/FLYT,to=sl[j];
+  if(p>0&&p<1){const e=ease(p);prodCard(im,lerp(PHX,to[0],e),lerp(PHY+80,to[1],e)-Math.sin(p*Math.PI)*240,lerp(140,S,e),1,lab,Math.sin(p*Math.PI)*.3,falta)}
+  if(p>=1)prodCard(im,to[0],to[1],S,1,lab,j%2?.03:-.03,falta);burst(to[0],to[1],p*FLYT/.35-FLYT/.35)});
+ const rem=dur-1.35;if(u>rem){x.save();if(u<rem+.15)shake(12);chipX('¡YA SABES QUIÉN ERES!',540,1560,(u-rem)/.25,YE,DK,62,-.03);x.restore();icon('guino',900,1480,90)}
+ if(d.nota&&u>st[n-1]+.9)chipX(d.nota,540,1660,(u-st[n-1]-.9)/.3,GR,'#fff',34,0);
+ contador(i,1);caption(t)}
+function sPregunta(u,t){noche(t);title([["¿CUÁNTOS",'#fff'],["ADIVINASTE?",YE]],300,u/.4,'#120a26',116);
+ [['mart-caza-pulgar',200,1420,250],['vigo-chern-sin',420,1420,250],['vigo-momia-saluda',650,1420,260],['vigo-pintor',880,1420,240]].forEach(([n,X,Y,W],j)=>pic(n,X,Y,W,(u-.3-j*.12)/.3));
+ chipX('¿CUÁL TE PONDRÍAS TÚ?',540,660,(u-.9)/.3,OR,'#fff',54,-.03);big('COMÉNTALO',540,1600,(u-1.4)/.3,'#fff',90,MO);caption(t)}
+function sCierre(u,t){x.fillStyle=OR;x.fillRect(0,0,1080,1920);title([["COTIZA HOY",'#fff']],300,u/.4,DK,120);pic('mart-qr-pulgar',540,1330,640,(u-.2)/.4);
+ if(u>.6){const kk=back((u-.6)/.4);x.save();x.translate(540,1450);x.scale(kk,kk);x.font='900 64px I';const w=x.measureText('construmartmx.com').width;x.fillStyle=DK;rr(-w/2-36,-56,w+72,108,30);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText('construmartmx.com',0,2);x.restore()}
+ socials(540,1580,(u-.9)/.4);
+ if(u>1.2){const kk=back((u-1.2)/.4);x.save();x.translate(540,1720);x.scale(kk,kk);x.fillStyle='#fff';rr(-470,-60,940,120,30);x.fill();x.fillStyle=DK;x.font='900 40px I';x.textAlign='center';x.textBaseline='middle';x.fillText('Río Suchiate 311-218-6196',30,-18);x.fillText('Armadillo 311-170-9152',30,26);icon('tel',-330,-18,38);icon('tel',-300,26,38);x.restore()}}
+window.R=t=>{x.setTransform(1,0,0,1,0,0);let cur='intro';for(const [k] of SCN)if(t>=T[k])cur=k;const u=t-T[cur];
+ if(cur==='intro')sIntro(u,t);else if(cur==='pregunta')sPregunta(u,t);else if(cur==='cierre')sCierre(u,t);else if(cur[0]==='q')sQ(+cur.slice(1),u,t);else sA(+cur.slice(1),u,t)};
+window.DUR=T.fin;window.T=T;
+R(0);
+</script></body></html>
