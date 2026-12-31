@@ -11,7 +11,7 @@ function load(s){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.
 function rr(X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r)}
 function casa(X,Y,S,col,lw){x.save();x.translate(X,Y);x.scale(S,S);x.strokeStyle=col;x.lineWidth=lw/S;x.lineJoin='round';x.lineCap='round';x.beginPath();x.moveTo(-100,10);x.lineTo(0,-80);x.lineTo(100,10);x.moveTo(-72,-14);x.lineTo(-72,90);x.lineTo(72,90);x.lineTo(72,-14);x.stroke();x.restore()}
 function franjas(X,Y,ang,n){x.save();x.translate(X,Y);x.rotate(ang);for(let i=0;i<n;i++){x.fillStyle=i%2?DK:OR;x.fillRect(-900,i*64,1800,34)}x.restore()}
-(async()=>{await document.fonts.load('900 80px I');await document.fonts.load('800 40px I');const logo=await load('logo.png'),mart=await load('mart-festeja-3x.png');
+(async()=>{await document.fonts.load('900 80px I');await document.fonts.load('800 40px I');const logo=await load('logo.png'),mart=await load('mart-traje.png');
  x.fillStyle=CR;x.fillRect(0,0,W,H);
  // casita grande de fondo (marca de agua)
  casa(540,story?1000:700,5.2,'rgba(255,106,0,.07)',70);
@@ -29,8 +29,11 @@ function franjas(X,Y,ang,n){x.save();x.translate(X,Y);x.rotate(ang);for(let i=0;
  x.save();x.globalCompositeOperation='source-atop';x.restore();
  const t3=t1+(story?440:345);x.font='800 46px I';x.fillStyle=DK;x.fillText('Gracias por confiar en nosotros',540,t3);x.fillText('y ser parte de cada proyecto.',540,t3+62);
  // pie
- const py=H-(story?150:95),bx=story?540:430;const mh=story?400:360,mw=mh*mart.width/mart.height;x.save();x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=24;if(story)x.drawImage(mart,540-mw/2,py-70-mh,mw,mh);else x.drawImage(mart,W-mw-30,H-mh-14,mw,mh);x.restore();
+ const py=H-(story?200:150),bx=story?540:400;const mh=story?370:390,mw=mh*mart.width/mart.height;x.save();x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=24;if(story)x.drawImage(mart,540-mw/2,py-62-mh,mw,mh);else x.drawImage(mart,W-mw-20,H-mh-16,mw,mh);x.restore();
  x.fillStyle=DK;rr(bx-330,py-46,660,92,46);x.fill();x.font='900 44px I';x.fillStyle='#fff';x.fillText('construmartmx.com',bx,py+2);
- x.font=`800 ${story?30:24}px I`;{const ad='Río Suchiate 616  ·  Palomas 636, El Armadillo  ·  Tepic, Nay.',ay=py+(story?84:72),aw=x.measureText(ad).width;x.fillStyle=CR;rr(bx-aw/2-22,ay-(story?26:21),aw+44,story?52:42,21);x.fill();x.fillStyle='rgba(52,54,57,.75)';x.fillText(ad,bx,ay)}
+ x.font=`800 ${story?30:24}px I`;{const S2=[['SUCURSAL RÍO SUCHIATE','C. Río Suchiate 616'],['SUCURSAL ARMADILLO','Palomas 636, El Armadillo']],dx=story?230:180,ay=py+(story?96:84);
+  S2.forEach(([n,d],k)=>{const cx=bx+(k?dx:-dx);x.fillStyle=CR;rr(cx-(story?210:170),ay-(story?30:26),story?420:340,story?92:78,18);x.fill();
+   x.font=`900 ${story?28:23}px I`;x.fillStyle=OR;x.fillText(n,cx,ay);x.font=`800 ${story?28:23}px I`;x.fillStyle='rgba(52,54,57,.8)';x.fillText(d,cx,ay+(story?36:31))});
+  if(story){x.font='800 24px I';x.fillStyle='rgba(52,54,57,.55)';x.fillText('Tepic, Nayarit',bx,ay+84)}}
  document.title='listo'})();
 </script></body></html>
