@@ -1,6 +1,10 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:I;src:url(file:///usr/share/fonts/opentype/inter/Inter-ExtraBold.otf);font-weight:800}
 @font-face{font-family:I;src:url(file:///usr/share/fonts/opentype/inter/Inter-Black.otf);font-weight:900}
+@font-face{font-family:M;src:url(fonts/montserrat-latin-800-italic.woff2);font-weight:800;font-style:italic}
+@font-face{font-family:M;src:url(fonts/montserrat-latin-900-italic.woff2);font-weight:900;font-style:italic}
+@font-face{font-family:P;src:url(fonts/poppins-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:P;src:url(fonts/poppins-latin-700-normal.woff2);font-weight:700}
 *{margin:0}body{background:#000}canvas{display:block}
 </style></head><body><canvas id="c"></canvas>
 <script>
@@ -11,7 +15,7 @@ function load(s){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.
 function rr(X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r)}
 function casa(X,Y,S,col,lw){x.save();x.translate(X,Y);x.scale(S,S);x.strokeStyle=col;x.lineWidth=lw/S;x.lineJoin='round';x.lineCap='round';x.beginPath();x.moveTo(-100,10);x.lineTo(0,-80);x.lineTo(100,10);x.moveTo(-72,-14);x.lineTo(-72,90);x.lineTo(72,90);x.lineTo(72,-14);x.stroke();x.restore()}
 function franjas(X,Y,ang,n){x.save();x.translate(X,Y);x.rotate(ang);for(let i=0;i<n;i++){x.fillStyle=i%2?DK:OR;x.fillRect(-900,i*64,1800,34)}x.restore()}
-(async()=>{await document.fonts.load('900 80px I');await document.fonts.load('800 40px I');const logo=await load('logo.png'),mart=await load('mart-traje.png');
+(async()=>{for(const f of ['italic 900 80px M','italic 800 40px M','500 40px P','700 40px P'])await document.fonts.load(f);const logo=await load('logo.png'),mart=await load('mart-traje.png');
  x.fillStyle=CR;x.fillRect(0,0,W,H);
  // casita grande de fondo (marca de agua)
  casa(540,story?1000:700,5.2,'rgba(255,106,0,.07)',70);
@@ -24,16 +28,16 @@ function franjas(X,Y,ang,n){x.save();x.translate(X,Y);x.rotate(ang);for(let i=0;
  const sy=ly+lh+(story?90:60);x.fillStyle=OR;rr(440,sy,200,10,5);x.fill();
  // textos
  x.textAlign='center';x.textBaseline='middle';
- const t1=sy+(story?170:130);x.font=`900 ${story?92:86}px I`;x.fillStyle=DK;x.fillText('¡FELIZ AÑO NUEVO',540,t1);
- x.font=`900 ${story?300:270}px I`;x.fillStyle=OR;x.fillText('2027',540,t1+(story?230:205));
+ const t1=sy+(story?170:130);x.font=`italic 800 ${story?70:64}px M`;x.letterSpacing='3px';x.fillStyle=DK;x.fillText('¡FELIZ AÑO NUEVO!',540,t1);x.letterSpacing='0px';
+ {const yy=t1+(story?220:195);x.font=`italic 900 ${story?310:285}px M`;x.letterSpacing='-6px';x.fillStyle=DK;x.fillText('2027',548,yy+10);x.fillStyle=OR;x.fillText('2027',540,yy);x.letterSpacing='0px'}
  x.save();x.globalCompositeOperation='source-atop';x.restore();
- const t3=t1+(story?440:345);x.font='800 46px I';x.fillStyle=DK;x.fillText('Gracias por confiar en nosotros',540,t3);x.fillText('y ser parte de cada proyecto.',540,t3+62);
+ const t3=t1+(story?440:345);{const g='Gracias ',r='por confiar en nosotros';x.font='700 46px P';const wg=x.measureText(g).width;x.font='500 46px P';const wr=x.measureText(r).width;const x0=540-(wg+wr)/2;x.textAlign='left';x.font='700 46px P';x.fillStyle=OR;x.fillText(g,x0,t3);x.font='500 46px P';x.fillStyle=DK;x.fillText(r,x0+wg,t3);x.textAlign='center';x.fillText('y ser parte de cada proyecto.',540,t3+62)}
  // pie
  const py=H-(story?200:150),bx=story?540:400;const mh=story?370:390,mw=mh*mart.width/mart.height;x.save();x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=24;if(story)x.drawImage(mart,540-mw/2,py-62-mh,mw,mh);else x.drawImage(mart,W-mw-20,H-mh-16,mw,mh);x.restore();
- x.fillStyle=DK;rr(bx-330,py-46,660,92,46);x.fill();x.font='900 44px I';x.fillStyle='#fff';x.fillText('construmartmx.com',bx,py+2);
+ x.fillStyle=DK;rr(bx-330,py-46,660,92,46);x.fill();x.font='italic 800 44px M';x.fillStyle='#fff';x.fillText('construmartmx.com',bx,py+2);
  x.font=`800 ${story?30:24}px I`;{const S2=[['SUCURSAL RÍO SUCHIATE','C. Río Suchiate 616'],['SUCURSAL ARMADILLO','Palomas 636, El Armadillo']],dx=story?230:180,ay=py+(story?96:84);
   S2.forEach(([n,d],k)=>{const cx=bx+(k?dx:-dx);x.fillStyle=CR;rr(cx-(story?210:170),ay-(story?30:26),story?420:340,story?92:78,18);x.fill();
-   x.font=`900 ${story?28:23}px I`;x.fillStyle=OR;x.fillText(n,cx,ay);x.font=`800 ${story?28:23}px I`;x.fillStyle='rgba(52,54,57,.8)';x.fillText(d,cx,ay+(story?36:31))});
-  if(story){x.font='800 24px I';x.fillStyle='rgba(52,54,57,.55)';x.fillText('Tepic, Nayarit',bx,ay+84)}}
+   x.font=`italic 800 ${story?26:21}px M`;x.letterSpacing='1px';x.fillStyle=OR;x.fillText(n,cx,ay);x.letterSpacing='0px';x.font=`500 ${story?28:23}px P`;x.fillStyle='rgba(52,54,57,.8)';x.fillText(d,cx,ay+(story?36:31))});
+  if(story){x.font='500 24px P';x.fillStyle='rgba(52,54,57,.55)';x.fillText('Tepic, Nayarit',bx,ay+84)}}
  document.title='listo'})();
 </script></body></html>
