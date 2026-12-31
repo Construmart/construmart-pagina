@@ -1,6 +1,6 @@
 import numpy as np,subprocess,json,sys
 SR=48000
-T={"intro": 0, "precision": 3.4, "detalles": 6.4, "llamada": 9.8, "pesa": 13.2, "revela": 17.4, "risa": 20.8, "tuppers": 22.7, "pide": 26.3, "pregunta": 33.9, "cierre": 37.1, "fin": 41.3}
+T={"intro": 0, "precision": 3.4, "detalles": 6.4, "llamada": 9.8, "pesa": 13.2, "revela": 17.4, "risa": 20.8, "tuppers": 22.7, "pide": 26.3, "pregunta": 35.7, "cierre": 38.9, "fin": 43.1}
 N=int(SR*(T['fin']+.2));out=np.zeros(N,np.float32)
 def put(a,t,g=1.0):
     i=int(t*SR);n=min(len(a),N-i)
@@ -65,8 +65,8 @@ put(stab([45,48,52],1.4,.35),a+1.3);put(ding,a+1.35,.4)
 for i,m in enumerate([60,63,67,70,72,70,67,63]):put(tone(hz(m),.2,.08,r=.1,kind='sq'),a+1.8+i*.22)
 # pide: música ligera + clics y pum
 a=T['pide'];put(zas,a,.35)
-for i in range(31):m=[60,64,67,72][i%4];put(tone(hz(m),.12,.07,r=.08),a+.1+i*.24)
-for s0 in [.5,1.5,4.3]:put(rd('pop.mp3'),a+s0,.35);put(pop,a+s0+.3+.55,.6);put(ding,a+s0+.3+.6,.4);put(msg,a+s0+.05,.2)
+for i in range(38):m=[60,64,67,72][i%4];put(tone(hz(m),.12,.07,r=.08),a+.1+i*.24)
+for s0 in [.5,1.5,4.3,6.4]:put(rd('pop.mp3'),a+s0,.35);put(pop,a+s0+.3+.55,.6);put(ding,a+s0+.3+.6,.4);put(msg,a+s0+.05,.2)
 put(pop,a+.3,.3)
 # pregunta
 a=T['pregunta'];put(zas,a,.4);put(ding,a+.8,.4);put(pop,a+1.2,.5)

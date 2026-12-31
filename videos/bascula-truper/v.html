@@ -8,10 +8,10 @@
 const c=document.getElementById('c'),x=c.getContext('2d');
 const IM={};function load(k,src){const i=new Image();i.src=src;IM[k]=i}
 for(const n of ['mart-frente','mart-camina','mart-puerta','mart-lupa','mart-bascula','mart-sudor','mart-sinmascara','vigo-frente','vigo-camina','vigo-brazos','vigo-asoma','vigo-risa','vigo-senala','vigo-sorpresa'])load(n,'poses/'+n+'.png');
-load('bascula','prod/bascula.png');load('bascula2','prod/bascula2.png');load('impermeable','prod/impermeable.png');load('portada','portada.png');load('mart-qr-pulgar','mart-qr-pulgar.png');
-for(const n of ['b0-antes','b0-agregado','b1-agregado','i1-antes','i1-agregado'])load(n,'pantallas/'+n+'.png');
+load('bascula','prod/bascula.png');load('bascula2','prod/bascula2.png');load('impermeable','prod/impermeable.png');load('respirador','prod/respirador.png');load('portada','portada.png');load('mart-qr-pulgar','mart-qr-pulgar.png');
+for(const n of ['b0-antes','b0-agregado','b1-agregado','i1-antes','i1-agregado','r1-antes','r1-agregado'])load(n,'pantallas/'+n+'.png');
 // escenas: [nombre, duración]
-const SCN=[['intro',3.4],['precision',3.0],['detalles',3.4],['llamada',3.4],['pesa',4.2],['revela',3.4],['risa',1.9],['tuppers',3.6],['pide',7.6],['pregunta',3.2],['cierre',4.2]];
+const SCN=[['intro',3.4],['precision',3.0],['detalles',3.4],['llamada',3.4],['pesa',4.2],['revela',3.4],['risa',1.9],['tuppers',3.6],['pide',9.4],['pregunta',3.2],['cierre',4.2]];
 const T={};{let a=0;for(const [k,d] of SCN){T[k]=+a.toFixed(2);a+=d}T.fin=+a.toFixed(2)}
 var CAPY=1730;
 var CAPS=[[T.intro+.3,T.intro+3.1,"Lo que vas a ver… es serio."],[T.precision+.2,T.precision+2.8,"Precisión. Cero errores."],
@@ -120,20 +120,21 @@ function burst(X,Y,p){if(p<=0||p>=1)return;x.save();x.translate(X,Y);x.globalAlp
 function cartHud(n,pulse){x.save();x.translate(150,240);const s=1+.25*pulse;x.scale(s,s);x.fillStyle=DK;rr(-110,-44,220,88,26);x.fill();x.font='900 34px I';x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText('MI LISTA',-14,2);
  x.fillStyle=OR;x.beginPath();x.arc(92,-34,30,0,7);x.fill();x.fillStyle='#fff';x.font='900 34px I';x.fillText(String(n),92,-32);x.restore()}
 // [inicio, imagen, pantalla antes, pantalla agregado, toque, etiqueta, destino]
-const FLY=[[.5,'bascula2','b0-antes','b0-agregado',[103,792],'PRETUL',[300,1010]],[1.5,'bascula','b0-agregado','b1-agregado',[288,792],'TRUPER',[700,1010]],[4.3,'impermeable','i1-antes','i1-agregado',[103,876],'IMPERMEABLE TRUPER',[380,1080]]];
+const FLY=[[.5,'bascula2','b0-antes','b0-agregado',[103,792],'PRETUL',[300,1010]],[1.5,'bascula','b0-agregado','b1-agregado',[288,792],'TRUPER',[700,1010]],[4.3,'impermeable','i1-antes','i1-agregado',[103,860],'IMPERMEABLE',[300,1080]],[6.4,'respirador','r1-antes','r1-agregado',[288,662],'RESPIRADOR',[760,1080]]];
 const FLYT=.55;
 function sPide(u,t){bg(t);
  let scr=null,tap=null;for(const [s0,n,a,b,tp] of FLY){if(u>=s0-.4){scr=u<s0+.25?a:b;if(u>s0&&u<s0+.4)tap=[tp[0],tp[1],(u-s0)/.4]}}
  miniPhone(scr,cl((u-.1)/.25),tap);
  let cnt=0,pl=0;for(const [s0] of FLY){const a=s0+.3+FLYT;if(u>=a){cnt++;if(u<a+.3)pl=1-(u-a)/.3}}cartHud(cnt,pl);
  const out=FLY[2][0]-.3;
- FLY.forEach(([s0,n,a,b,tp,lab,to],i)=>{const p=(u-s0-.3)/FLYT;const S=i<2?300:360;
+ FLY.forEach(([s0,n,a,b,tp,lab,to],i)=>{const p=(u-s0-.3)/FLYT;const S=i<2?300:320;
   if(i<2&&u>out){const k=cl((u-out)/.3);if(k<1)prodCard(n,to[0],to[1]+k*1200,S,1,lab);return}
   if(p>0&&p<1){const e=ease(p);prodCard(n,lerp(PHX,to[0],e),lerp(PHY+80,to[1],e)-Math.sin(p*Math.PI)*240,lerp(200,S,e),1,lab,Math.sin(p*Math.PI)*.3)}
   if(p>=1)prodCard(n,to[0],to[1],S,1,lab,i%2?.03:-.03);burst(to[0],to[1],p*FLYT/.35-FLYT/.35)});
  if(u>FLY[1][0]+.9&&u<out)chipX('BÁSCULAS DE COCINA · HASTA 5 KG',540,1330,(u-FLY[1][0]-.9)/.3,DK,'#fff',38,0);
- if(u>FLY[2][0]-.5)chipX('¿Y EL TRAJE AMARILLO?',420,830,(u-FLY[2][0]+.5)/.25,YE,DK,50,-.03);
- if(u>FLY[2][0]+.9)chipX('IMPERMEABLE AMARILLO',380,1500,(u-FLY[2][0]-.9)/.3,GR,'#fff',44,0);
+ if(u>FLY[2][0]-.5)chipX('¿Y EL TRAJE AMARILLO?',330,840,(u-FLY[2][0]+.5)/.25,YE,DK,44,-.03);
+ if(u>FLY[3][0]-.5)chipX('¿Y LA MÁSCARA?',760,1340,(u-FLY[3][0]+.5)/.25,YE,DK,44,.03);
+ if(u>FLY[3][0]+1.0)chipX('TAMBIÉN EN CONSTRUMART',540,1500,(u-FLY[3][0]-1.0)/.3,GR,'#fff',46,0);
  pic('mart-sinmascara',975,1900,210,(u-.3)/.3);caption(t)}
 function sPregunta(u,t){x.fillStyle=OR;x.fillRect(0,0,1080,1920);x.save();x.translate(540,900);x.rotate(t*.25);x.fillStyle='rgba(255,255,255,.08)';for(let i=0;i<16;i++){x.rotate(Math.PI/8);x.beginPath();x.moveTo(0,0);x.lineTo(1400,-120);x.lineTo(1400,120);x.closePath();x.fill()}x.restore();
  title([["TRUPER NO ES",'#fff'],["SOLO PARA",'#fff'],["ALBAÑILES",YE]],280,u/.4,DK,104);chip('¿PARA QUÉ LA USARÍAS TÚ?',720,(u-.7)/.3,DK,'#fff',50);
