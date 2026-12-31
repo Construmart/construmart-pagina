@@ -2,7 +2,8 @@
 import json, subprocess, sys
 import numpy as np
 SR = 44100
-T, out = json.load(open(sys.argv[1])), sys.argv[2]
+J, out = json.load(open(sys.argv[1])), sys.argv[2]
+T, EV = J['T'], J['EV']
 dur = T['fin']
 def mp3(n):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'sfx/{n}.mp3', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout
@@ -20,17 +21,14 @@ mix += (.05 * np.sin(2 * np.pi * 55 * t) * (.6 + .4 * np.sin(2 * np.pi * .5 * t)
 mel = [220, 261.6, 207.7, 196, 220, 311.1, 293.7, 246.9]
 for k in range(int(dur / .5)):
     put(tone(mel[k % 8], .45, .05) + tone(mel[k % 8] * 2, .45, .02), k * .5)
-for k, v in T.items():
-    if k != 'fin': put(S['zas'], v, .5)
-nf = {'a0': 2, 'a1': 4, 'a2': 3, 'a3': 3, 'a4': 1}
-for i in range(5):
-    q = T[f'q{i}']
-    for j in range(3): put(tone(880, .15, .35), q + .3 + j * .65)
-    put(S['ding'], q + 2.25, .8)
-    a = T[f'a{i}']; n = nf[f'a{i}']; d = T[f'q{i+1}'] - a if i < 4 else T['pregunta'] - a
-    for j in range(n): put(S['pop'], a + .4 + j * .9 + .3 + .55, .9)
-    put(S['zap'], a + d - 1.35, .6)
-put(S['ding'], T['cierre'] + .6, .6)
+rng = np.random.default_rng(3)
+def puf():
+    n = int(.35 * SR); tt = np.arange(n) / SR
+    z = np.convolve(rng.standard_normal(n), np.ones(40) / 40, 'same')
+    return (z * np.minimum(1, tt / .02) * np.exp(-tt * 9) * 1.2).astype(np.float32)
+FX = dict(S, tick=tone(880, .15, 1), puf=puf())
+for tt, fx, g in EV:
+    put(FX[fx], tt, g)
 mix /= max(1, np.abs(mix).max() / .9)
 import wave
 w = wave.open(out, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
