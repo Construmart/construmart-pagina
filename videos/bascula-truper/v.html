@@ -11,12 +11,10 @@ for(const n of ['mart-frente','mart-camina','mart-puerta','mart-lupa','mart-basc
 load('bascula','prod/bascula.png');load('bascula2','prod/bascula2.png');load('impermeable','prod/impermeable.png');load('respirador','prod/respirador.png');load('portada','portada.png');load('mart-qr-pulgar','mart-qr-pulgar.png');
 for(const n of ['b0-antes','b0-agregado','b1-agregado','i1-antes','i1-agregado','r1-antes','r1-agregado'])load(n,'pantallas/'+n+'.png');
 // escenas: [nombre, duración]
-const SCN=[['intro',3.4],['precision',3.0],['detalles',3.4],['llamada',3.4],['pesa',4.2],['revela',3.4],['risa',1.9],['tuppers',3.6],['pide',9.4],['pregunta',3.2],['cierre',4.2]];
+const SCN=[['intro',3.4],['precision',3.0],['detalles',3.4],['llamada',4.4],['pesa',4.2],['revela',3.4],['risa',1.9],['tuppers',3.6],['pide',9.4],['pregunta',5.3],['cierre',4.2]];
 const T={};{let a=0;for(const [k,d] of SCN){T[k]=+a.toFixed(2);a+=d}T.fin=+a.toFixed(2)}
 var CAPY=1730;
-var CAPS=[[T.intro+.3,T.intro+3.1,"Lo que vas a ver… es serio."],[T.precision+.2,T.precision+2.8,"Precisión. Cero errores."],
- [T.llamada+.9,T.llamada+3.3,"Sí… ya está listo… 150 gramos exactos."],[T.revela+1.3,T.revela+3.2,"Es que… estoy a dieta."],[T.tuppers+.3,T.tuppers+3.4,"Y así… toda la semana."],[T.pide+.2,T.pide+5.6,"Si estás a dieta o cocinas con receta exacta… una báscula Truper."],
- [T.pregunta+.2,T.pregunta+3.0,"¿Para qué la usarías tú? Coméntalo."]];
+var CAPS=[[T.intro+0.3,T.intro+1.9,"Lo que vas a ver… es serio."],[T.precision+0.2,T.precision+1.99,"Precisión. Cero errores."],[T.llamada+0.9,T.llamada+4.09,"Sí… ya está listo… ciento cincuenta gramos exactos."],[T.revela+1.3,T.revela+2.73,"Es que… estoy a dieta."],[T.tuppers+0.4,T.tuppers+1.96,"Y así… toda la semana."],[T.pide+0.3,T.pide+4.26,"Si estás a dieta, o cocinas con receta exacta… una báscula."],[T.pide+4.4,T.pide+5.79,"¿Y el traje amarillo?"],[T.pide+6.4,T.pide+8.68,"¿Y la máscara? También en Construmart."],[T.pregunta+0.2,T.pregunta+4.95,"Truper no es solo para albañiles. ¿Para qué la usarías tú? Coméntalo."]];
 </script>
 <script src="helpers.js"></script>
 <script src="extra.js"></script>

@@ -1,6 +1,6 @@
 import numpy as np,subprocess,json,sys
 SR=48000
-T={"intro": 0, "precision": 3.4, "detalles": 6.4, "llamada": 9.8, "pesa": 13.2, "revela": 17.4, "risa": 20.8, "tuppers": 22.7, "pide": 26.3, "pregunta": 35.7, "cierre": 38.9, "fin": 43.1}
+T={"intro": 0, "precision": 3.4, "detalles": 6.4, "llamada": 9.8, "pesa": 14.2, "revela": 18.4, "risa": 21.8, "tuppers": 23.7, "pide": 27.3, "pregunta": 36.7, "cierre": 42, "fin": 46.2}
 N=int(SR*(T['fin']+.2));out=np.zeros(N,np.float32)
 def put(a,t,g=1.0):
     i=int(t*SR);n=min(len(a),N-i)
@@ -74,5 +74,16 @@ for i,m in enumerate([72,74,76,79,76,79,84]):put(tone(hz(m),.16,.1,r=.08),a+.2+i
 # cierre
 a=T['cierre'];put(zas,a,.35);put(ding,a+.6,.45);put(pop,a+.9,.35);put(pop,a+1.2,.35)
 for i,m in enumerate([72,76,79,84,79,84]):put(tone(hz(m),.2,.1,r=.1),a+.3+i*.55)
+out=out/max(1e-6,np.abs(out).max())*.7
+# voz (gratis) con la música más bajita debajo
+L=json.load(open('voz/lineas.json'));duck=np.ones(N)
+for k,off,txt,f,d in L:
+    i=int((T[k]+off)*SR);duck[max(0,i-2400):i+int(d*SR)+4800]=.4
+duck=np.convolve(duck,np.ones(4800)/4800,'same');out*=duck
+for k,off,txt,f,d in L:
+    v=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-f','f32le','-ac','1','-ar',str(SR),'-'],capture_output=True).stdout,np.float32)
+    v=v/max(1e-6,np.abs(v).max())*.8
+    if k=='llamada':v=v*.8
+    put(v,T[k]+off)
 out=out/max(1e-6,np.abs(out).max())*.9
 np.save('/tmp/bas_sfx.npy',out)
