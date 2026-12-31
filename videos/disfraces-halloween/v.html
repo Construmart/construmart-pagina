@@ -147,7 +147,7 @@ function sT(i,u,t){const d=C[i],dur=DURS['t'+i],n=d.fly.length;
  if(edge>=0&&edge<.25)flash(edge*.4);
  contador(i,1);caption(t)}
 function sPregunta(u,t){noche(t);title([["¿CUÁNTOS",'#fff'],["ADIVINASTE?",YE]],300,u/.4,'#120a26',116);
- [['mart-caza-pulgar',200,1420,250],['vigo-chern-sin',420,1420,250],['vigo-momia-saluda',650,1420,260],['vigo-pintor',880,1420,240]].forEach(([n,X,Y,W],j)=>pic(n,X,Y,W,(u-.3-j*.12)/.3));
+ [['vigo-caza',175,1420,300],['vigo-chern-sin',420,1420,240],['vigo-momia-saluda',650,1420,260],['mart-pintor',885,1420,250]].forEach(([n,X,Y,W],j)=>pic(n,X,Y,W,(u-.3-j*.12)/.3));
  chipX('¿CUÁL TE PONDRÍAS TÚ?',540,660,(u-.9)/.3,OR,'#fff',54,-.03);big('COMÉNTALO',540,1600,(u-1.4)/.3,'#fff',90,MO);caption(t)}
 function sCierre(u,t){x.fillStyle=OR;x.fillRect(0,0,1080,1920);title([["COTIZA HOY",'#fff']],300,u/.4,DK,120);pic('mart-qr-pulgar',540,1330,640,(u-.2)/.4);
  if(u>.6){const kk=back((u-.6)/.4);x.save();x.translate(540,1450);x.scale(kk,kk);x.font='900 64px I';const w=x.measureText('construmartmx.com').width;x.fillStyle=DK;rr(-w/2-36,-56,w+72,108,30);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText('construmartmx.com',0,2);x.restore()}
