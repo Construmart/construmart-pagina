@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:I;src:url(file:///usr/share/fonts/opentype/inter/Inter-ExtraBold.otf);font-weight:800}
+@font-face{font-family:I;src:url(file:///usr/share/fonts/opentype/inter/Inter-Black.otf);font-weight:900}
+*{margin:0}body{background:#000}canvas{display:block}
+</style></head><body><canvas id="c"></canvas>
+<script>
+// Feliz año solo con logo y colores de Construmart. ?h=1350 o ?h=1920
+const H=+(new URLSearchParams(location.search).get('h')||1350),W=1080;const c=document.getElementById('c');c.width=W;c.height=H;const x=c.getContext('2d');
+const OR='#FF6A00',DK='#343639',CR='#FBF6EE';const story=H>1500;
+function load(s){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s})}
+function rr(X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r)}
+function casa(X,Y,S,col,lw){x.save();x.translate(X,Y);x.scale(S,S);x.strokeStyle=col;x.lineWidth=lw/S;x.lineJoin='round';x.lineCap='round';x.beginPath();x.moveTo(-100,10);x.lineTo(0,-80);x.lineTo(100,10);x.moveTo(-72,-14);x.lineTo(-72,90);x.lineTo(72,90);x.lineTo(72,-14);x.stroke();x.restore()}
+function franjas(X,Y,ang,n){x.save();x.translate(X,Y);x.rotate(ang);for(let i=0;i<n;i++){x.fillStyle=i%2?DK:OR;x.fillRect(-900,i*64,1800,34)}x.restore()}
+(async()=>{await document.fonts.load('900 80px I');await document.fonts.load('800 40px I');const logo=await load('logo.png');
+ x.fillStyle=CR;x.fillRect(0,0,W,H);
+ // casita grande de fondo (marca de agua)
+ casa(540,story?1000:700,5.2,'rgba(255,106,0,.07)',70);
+ // franjas diagonales en esquinas
+ const Q=story?420:340;x.save();x.beginPath();x.moveTo(W-Q,0);x.lineTo(W,0);x.lineTo(W,Q);x.closePath();x.clip();franjas(W-Q*.55,-Q*.2,.785,6);x.restore();
+ x.save();x.beginPath();x.moveTo(0,H-Q);x.lineTo(0,H);x.lineTo(Q,H);x.closePath();x.clip();franjas(Q*.2,H-Q*.6,.785,6);x.restore();
+ // logo
+ const lw=story?820:760,lh=lw*logo.height/logo.width,ly=story?330:170;x.drawImage(logo,540-lw/2,ly,lw,lh);
+ // separador
+ const sy=ly+lh+(story?90:60);x.fillStyle=OR;rr(440,sy,200,10,5);x.fill();
+ // textos
+ x.textAlign='center';x.textBaseline='middle';
+ const t1=sy+(story?170:130);x.font=`900 ${story?92:86}px I`;x.fillStyle=DK;x.fillText('¡FELIZ AÑO NUEVO',540,t1);
+ x.font=`900 ${story?300:270}px I`;x.fillStyle=OR;x.fillText('2027',540,t1+(story?230:205));
+ x.save();x.globalCompositeOperation='source-atop';x.restore();
+ const t3=t1+(story?440:400);x.font='800 46px I';x.fillStyle=DK;x.fillText('Gracias por confiar en nosotros',540,t3);x.fillText('y ser parte de cada proyecto.',540,t3+62);
+ // pie
+ const py=H-(story?150:95);x.fillStyle=DK;rr(540-330,py-46,660,92,46);x.fill();x.font='900 44px I';x.fillStyle='#fff';x.fillText('construmartmx.com',540,py+2);
+ document.title='listo'})();
+</script></body></html>
