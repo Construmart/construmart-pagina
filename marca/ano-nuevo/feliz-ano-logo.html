@@ -31,5 +31,6 @@ function franjas(X,Y,ang,n){x.save();x.translate(X,Y);x.rotate(ang);for(let i=0;
  // pie
  const py=H-(story?150:95),bx=story?540:430;const mh=story?400:360,mw=mh*mart.width/mart.height;x.save();x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=24;if(story)x.drawImage(mart,540-mw/2,py-70-mh,mw,mh);else x.drawImage(mart,W-mw-30,H-mh-14,mw,mh);x.restore();
  x.fillStyle=DK;rr(bx-330,py-46,660,92,46);x.fill();x.font='900 44px I';x.fillStyle='#fff';x.fillText('construmartmx.com',bx,py+2);
+ x.font=`800 ${story?30:24}px I`;{const ad='Río Suchiate 616  ·  Palomas 636, El Armadillo  ·  Tepic, Nay.',ay=py+(story?84:72),aw=x.measureText(ad).width;x.fillStyle=CR;rr(bx-aw/2-22,ay-(story?26:21),aw+44,story?52:42,21);x.fill();x.fillStyle='rgba(52,54,57,.75)';x.fillText(ad,bx,ay)}
  document.title='listo'})();
 </script></body></html>
