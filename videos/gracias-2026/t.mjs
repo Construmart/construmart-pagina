@@ -1,0 +1,3 @@
+import {createRequire} from 'module';const require=createRequire('/home/claude/.npm-global/lib/node_modules/x.js');const {chromium}=require('playwright');
+const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file:///home/claude/construmart-pagina/videos/gracias-2026/v.html');await p.waitForTimeout(800);
+const r=await p.evaluate(()=>({T,EV,fin:T.fin}));require('fs').writeFileSync('/home/claude/construmart-pagina/videos/gracias-2026/tiempos.json',JSON.stringify(r));console.log(JSON.stringify(r.T));await b.close();
